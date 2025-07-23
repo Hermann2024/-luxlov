@@ -1,0 +1,244 @@
+<div class="subscription-container">
+  <!-- Current Subscription Status -->
+  <div class="current-subscription-section">
+    <h2>Mon Abonnement</h2>
+    
+    <div *ngIf="loading" class="loading-status">
+      <mat-spinner diameter="30"></mat-spinner>
+      <span>Chargement de votre abonnement...</span>
+    </div>
+
+    <div *ngIf="!loading && currentSubscription" class="subscription-status-card">
+      <div class="status-header">
+        <mat-icon class="status-icon" [color]="getSubscriptionStatusColor(currentSubscription.status)">
+          {{ currentSubscription.status === 'ACTIVE' ? 'star' : 'info' }}
+        </mat-icon>
+        <div class="status-info">
+          <h3>{{ currentSubscription.planName }}</h3>
+          <p class="status-label">
+            Statut: 
+            <span class="status-badge" [class]="getSubscriptionStatusColor(currentSubscription.status)">
+              {{ getSubscriptionStatusLabel(currentSubscription.status) }}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div class="subscription-details">
+        <div class="detail-item">
+          <span class="detail-label">Prix:</span>
+          <span class="detail-value">{{ formatPrice(currentSubscription.price) }}</span>
+        </div>
+        
+        <div class="detail-item">
+          <span class="detail-label">Méthode de paiement:</span>
+          <span class="detail-value">
+            <mat-icon class="payment-icon">{{ getPaymentMethodIcon(currentSubscription.paymentMethod) }}</mat-icon>
+            {{ getPaymentMethodLabel(currentSubscription.paymentMethod) }}
+          </span>
+        </div>
+        
+        <div class="detail-item">
+          <span class="detail-label">Date de début:</span>
+          <span class="detail-value">{{ formatDate(currentSubscription.startDate) }}</span>
+        </div>
+        
+        <div class="detail-item">
+          <span class="detail-label">Date d'expiration:</span>
+          <span class="detail-value">{{ formatDate(currentSubscription.expiryDate) }}</span>
+        </div>
+
+        <div *ngIf="isSubscriptionActive()" class="detail-item">
+          <span class="detail-label">Jours restants:</span>
+          <span class="detail-value days-remaining">
+            {{ getDaysRemaining() }} jours
+          </span>
+        </div>
+      </div>
+
+      <div class="subscription-actions">
+        <button *ngIf="isSubscriptionActive()" 
+                mat-stroked-button 
+                color="warn"
+                (click)="cancelSubscription()"
+                [disabled]="loading">
+          <mat-icon>cancel</mat-icon>
+          Annuler l'abonnement
+        </button>
+        
+        <button *ngIf="isSubscriptionExpired()" 
+                mat-raised-button 
+                color="primary"
+                (click)="renewSubscription()">
+          <mat-icon>refresh</mat-icon>
+          Renouveler
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && !currentSubscription" class="no-subscription">
+      <mat-icon class="no-subscription-icon">subscriptions</mat-icon>
+      <h3>Aucun abonnement actif</h3>
+      <p>Vous utilisez actuellement la version gratuite avec des fonctionnalités limitées.</p>
+      <button mat-raised-button 
+              color="primary"
+              (click)="document.getElementById('subscription-form')?.scrollIntoView({behavior: 'smooth'})">
+        <mat-icon>upgrade</mat-icon>
+        Passer à Premium
+      </button>
+    </div>
+  </div>
+
+  <!-- Subscription Plans -->
+  <div class="subscription-plans-section" id="subscription-form">
+    <h2>Choisissez votre plan Premium</h2>
+    <p class="section-description">
+      Débloquez toutes les fonctionnalités et améliorez votre expérience de dating
+    </p>
+
+    <div class="plans-grid">
+      <div *ngFor="let plan of subscriptionPlans" 
+           class="plan-card"
+           [class.selected]="isPlanSelected(plan.id)"
+           [class.popular]="plan.popular"
+           (click)="selectPlan(plan.id)">
+        
+        <div class="plan-header">
+          <h3>{{ plan.name }}</h3>
+          <div class="plan-price">
+            <span class="price-amount">{{ formatPrice(plan.price) }}</span>
+            <span class="price-duration">/ {{ plan.duration }}</span>
+          </div>
+          <div *ngIf="plan.popular" class="popular-badge">
+            <mat-icon>star</mat-icon>
+            <span>Populaire</span>
+          </div>
+        </div>
+
+        <div class="plan-features">
+          <ul>
+            <li *ngFor="let feature of plan.features">
+              <mat-icon class="feature-icon">check</mat-icon>
+              {{ feature }}
+            </li>
+          </ul>
+        </div>
+
+        <div class="plan-action">
+          <button mat-raised-button 
+                  [color]="isPlanSelected(plan.id) ? 'accent' : 'primary'"
+                  class="select-plan-btn">
+            {{ isPlanSelected(plan.id) ? 'Sélectionné' : 'Choisir ce plan' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Form -->
+  <div *ngIf="getSelectedPlan()" class="payment-form-section">
+    <h2>Informations de paiement</h2>
+    
+    <form [formGroup]="subscriptionForm" class="payment-form">
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Méthode de paiement</mat-label>
+          <mat-select formControlName="paymentMethod">
+            <mat-option *ngFor="let method of paymentMethods" [value]="method.value">
+              <div class="payment-option">
+                <mat-icon>{{ method.icon }}</mat-icon>
+                <span>{{ method.label }}</span>
+              </div>
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="isFieldInvalid('paymentMethod')">
+            {{ getFieldError('paymentMethod') }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Numéro de téléphone</mat-label>
+          <input matInput 
+                 formControlName="phoneNumber"
+                 placeholder="+225 0123456789">
+          <mat-error *ngIf="isFieldInvalid('phoneNumber')">
+            {{ getFieldError('phoneNumber') }}
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="payment-summary">
+        <h3>Récapitulatif de la commande</h3>
+        <div class="summary-item">
+          <span>Plan sélectionné:</span>
+          <span>{{ getSelectedPlan()?.name }}</span>
+        </div>
+        <div class="summary-item">
+          <span>Prix:</span>
+          <span class="total-price">{{ formatPrice(getSelectedPlan()?.price || 0) }}</span>
+        </div>
+      </div>
+
+      <div class="terms-checkbox">
+        <mat-checkbox formControlName="acceptTerms" color="primary">
+          J'accepte les <a href="#" class="terms-link">conditions d'utilisation</a> et la 
+          <a href="#" class="terms-link">politique de confidentialité</a>
+        </mat-checkbox>
+        <mat-error *ngIf="isFieldInvalid('acceptTerms')" class="checkbox-error">
+          {{ getFieldError('acceptTerms') }}
+        </mat-error>
+      </div>
+
+      <div class="payment-action">
+        <button mat-raised-button 
+                color="primary"
+                (click)="subscribe()"
+                [disabled]="processingPayment || subscriptionForm.invalid"
+                class="subscribe-btn">
+          <mat-icon *ngIf="!processingPayment">payment</mat-icon>
+          <mat-spinner *ngIf="processingPayment" diameter="20"></mat-spinner>
+          {{ processingPayment ? 'Traitement...' : 'Souscrire maintenant' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Subscription History -->
+  <div class="subscription-history-section">
+    <h2>Historique des abonnements</h2>
+    
+    <div *ngIf="historyLoading" class="loading-history">
+      <mat-spinner diameter="30"></mat-spinner>
+      <span>Chargement de l'historique...</span>
+    </div>
+
+    <div *ngIf="!historyLoading && subscriptionHistory.length === 0" class="no-history">
+      <mat-icon>history</mat-icon>
+      <p>Aucun historique d'abonnement</p>
+    </div>
+
+    <div *ngIf="!historyLoading && subscriptionHistory.length > 0" class="history-list">
+      <div *ngFor="let subscription of subscriptionHistory" class="history-item">
+        <div class="history-header">
+          <div class="history-info">
+            <h4>{{ subscription.planName }}</h4>
+            <p class="history-date">{{ formatDate(subscription.startDate) }}</p>
+          </div>
+          <div class="history-status">
+            <span class="status-badge" [class]="getSubscriptionStatusColor(subscription.status)">
+              {{ getSubscriptionStatusLabel(subscription.status) }}
+            </span>
+          </div>
+        </div>
+        
+        <div class="history-details">
+          <span class="history-price">{{ formatPrice(subscription.price) }}</span>
+          <span class="history-method">
+            <mat-icon class="payment-icon">{{ getPaymentMethodIcon(subscription.paymentMethod) }}</mat-icon>
+            {{ getPaymentMethodLabel(subscription.paymentMethod) }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

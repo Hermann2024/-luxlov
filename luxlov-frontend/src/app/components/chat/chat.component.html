@@ -1,0 +1,150 @@
+<div class="chat-container">
+  <!-- Conversations List -->
+  <div class="conversations-panel">
+    <div class="conversations-header">
+      <h2>Messages</h2>
+      <mat-icon>chat</mat-icon>
+    </div>
+
+    <!-- Loading Conversations -->
+    <div *ngIf="conversationsLoading" class="loading-conversations">
+      <mat-spinner diameter="30"></mat-spinner>
+      <span>Chargement des conversations...</span>
+    </div>
+
+    <!-- No Conversations -->
+    <div *ngIf="!conversationsLoading && conversations.length === 0" class="no-conversations">
+      <mat-icon>chat_bubble_outline</mat-icon>
+      <p>Aucune conversation</p>
+      <span>Commencez à matcher pour avoir des conversations !</span>
+    </div>
+
+    <!-- Conversations List -->
+    <div *ngIf="!conversationsLoading && conversations.length > 0" class="conversations-list">
+      <div *ngFor="let conversation of conversations" 
+           class="conversation-item"
+           [class.active]="selectedConversation?.matchedUser.id === conversation.matchedUser.id"
+           (click)="selectConversation(conversation)">
+        
+        <div class="conversation-avatar">
+          <img [src]="getProfileImage(conversation.matchedUser)" 
+               [alt]="conversation.matchedUser.firstName"
+               class="avatar-image">
+          <div *ngIf="hasUnreadMessages(conversation.matchedUser.id)" 
+               class="unread-badge">
+            {{ getUnreadCount(conversation.matchedUser.id) }}
+          </div>
+        </div>
+
+        <div class="conversation-info">
+          <div class="conversation-header">
+            <h3 class="conversation-name">{{ conversation.matchedUser.firstName }}</h3>
+            <span class="conversation-time" *ngIf="conversation.lastMessage">
+              {{ formatMessageTime(conversation.lastMessage.timestamp) }}
+            </span>
+          </div>
+          
+          <div class="conversation-preview">
+            <p class="last-message" *ngIf="conversation.lastMessage">
+              {{ conversation.lastMessage.content }}
+            </p>
+            <p class="no-messages" *ngIf="!conversation.lastMessage">
+              Aucun message
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages Panel -->
+  <div class="messages-panel">
+    <!-- No Conversation Selected -->
+    <div *ngIf="!selectedConversation" class="no-conversation-selected">
+      <mat-icon>chat_bubble_outline</mat-icon>
+      <h2>Sélectionnez une conversation</h2>
+      <p>Choisissez une conversation pour commencer à chatter</p>
+    </div>
+
+    <!-- Selected Conversation -->
+    <div *ngIf="selectedConversation" class="conversation-view">
+      <!-- Conversation Header -->
+      <div class="conversation-header">
+        <div class="conversation-user-info">
+          <img [src]="getProfileImage(selectedConversation.matchedUser)" 
+               [alt]="selectedConversation.matchedUser.firstName"
+               class="user-avatar">
+          <div class="user-details">
+            <h3>{{ selectedConversation.matchedUser.firstName }}</h3>
+            <span class="user-status" *ngIf="selectedConversation.matchedUser.isOnline">
+              En ligne
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages Container -->
+      <div class="messages-container" #messageContainer>
+        <!-- Loading Messages -->
+        <div *ngIf="messagesLoading" class="loading-messages">
+          <mat-spinner diameter="30"></mat-spinner>
+          <span>Chargement des messages...</span>
+        </div>
+
+        <!-- No Messages -->
+        <div *ngIf="!messagesLoading && messages.length === 0" class="no-messages">
+          <mat-icon>message</mat-icon>
+          <p>Aucun message</p>
+          <span>Envoyez le premier message !</span>
+        </div>
+
+        <!-- Messages List -->
+        <div *ngIf="!messagesLoading && messages.length > 0" class="messages-list">
+          <div *ngFor="let message of messages" 
+               class="message-item"
+               [class.my-message]="isMyMessage(message)"
+               [class.other-message]="!isMyMessage(message)">
+            
+            <div class="message-content">
+              <div class="message-bubble">
+                <p class="message-text">{{ message.content }}</p>
+                <span class="message-time">{{ formatMessageTime(message.timestamp) }}</span>
+              </div>
+              
+              <div class="message-status" *ngIf="isMyMessage(message)">
+                <mat-icon *ngIf="message.status === 'SENT'" class="status-icon sent">done</mat-icon>
+                <mat-icon *ngIf="message.status === 'DELIVERED'" class="status-icon delivered">done_all</mat-icon>
+                <mat-icon *ngIf="message.status === 'READ'" class="status-icon read">done_all</mat-icon>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Message Input -->
+      <div class="message-input-container">
+        <div class="message-input-wrapper">
+          <textarea #messageInput
+                    [(ngModel)]="newMessage"
+                    (keypress)="onKeyPress($event)"
+                    placeholder="Tapez votre message..."
+                    class="message-input"
+                    rows="1"
+                    maxlength="500">
+          </textarea>
+          
+          <button mat-icon-button 
+                  class="send-button"
+                  [disabled]="!newMessage.trim()"
+                  (click)="sendMessage()">
+            <mat-icon>send</mat-icon>
+          </button>
+        </div>
+        
+        <div class="message-counter">
+          {{ newMessage.length }}/500
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

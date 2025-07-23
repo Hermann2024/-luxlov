@@ -1,0 +1,143 @@
+<div class="register-container">
+  <div class="register-card">
+    <div class="logo-section">
+      <h1 class="app-title">LuxLov</h1>
+      <p class="app-subtitle">Rejoignez la communauté africaine</p>
+    </div>
+
+    <!-- Barre de progression -->
+    <div class="progress-section">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+      </div>
+      <p class="progress-text">Étape {{ currentStep }} sur {{ totalSteps }}</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+      
+      <!-- Étape 1: Informations de base -->
+      <div *ngIf="currentStep === 1" class="step-content">
+        <h2 class="step-title">Informations de base</h2>
+        
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Prénom</mat-label>
+            <input matInput formControlName="firstName" placeholder="Votre prénom">
+            <mat-error>{{ getErrorMessage('firstName') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Nom</mat-label>
+            <input matInput formControlName="lastName" placeholder="Votre nom">
+            <mat-error>{{ getErrorMessage('lastName') }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Email</mat-label>
+          <input matInput formControlName="email" type="email" placeholder="Votre email">
+          <mat-error>{{ getErrorMessage('email') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Mot de passe</mat-label>
+          <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" placeholder="Votre mot de passe" title="Mot de passe">
+          <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error>{{ getErrorMessage('password') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Confirmer le mot de passe</mat-label>
+          <input matInput [type]="hideConfirmPassword ? 'password' : 'text'" formControlName="confirmPassword" placeholder="Confirmez le mot de passe" title="Confirmer le mot de passe">
+          <button mat-icon-button matSuffix (click)="hideConfirmPassword = !hideConfirmPassword" type="button">
+            <mat-icon>{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error>{{ getErrorMessage('confirmPassword') }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Étape 2: Informations personnelles -->
+      <div *ngIf="currentStep === 2" class="step-content">
+        <h2 class="step-title">Informations personnelles</h2>
+        
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Numéro de téléphone</mat-label>
+          <input matInput formControlName="phoneNumber" placeholder="+225 01234567">
+          <mat-error>{{ getErrorMessage('phoneNumber') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Date de naissance</mat-label>
+          <input matInput [matDatepicker]="picker" formControlName="dateOfBirth" placeholder="JJ/MM/AAAA" title="Date de naissance">
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+          <mat-error>{{ getErrorMessage('dateOfBirth') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Genre</mat-label>
+          <mat-select formControlName="gender">
+            <mat-option *ngFor="let gender of genders" [value]="gender.value">
+              {{ gender.label }}
+            </mat-option>
+          </mat-select>
+          <mat-error>{{ getErrorMessage('gender') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Intéressé(e) par</mat-label>
+          <mat-select formControlName="interestedIn">
+            <mat-option *ngFor="let gender of genders" [value]="gender.value">
+              {{ gender.label }}
+            </mat-option>
+          </mat-select>
+          <mat-error>{{ getErrorMessage('interestedIn') }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Étape 3: Bio -->
+      <div *ngIf="currentStep === 3" class="step-content">
+        <h2 class="step-title">Parlez-nous de vous</h2>
+        
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Bio (optionnel)</mat-label>
+          <textarea matInput formControlName="bio" rows="4" 
+                    placeholder="Décrivez-vous en quelques mots..."></textarea>
+          <mat-hint>{{ registerForm.get('bio')?.value?.length || 0 }}/500 caractères</mat-hint>
+          <mat-error>{{ getErrorMessage('bio') }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Boutons de navigation -->
+      <div class="form-actions">
+        <button *ngIf="currentStep > 1" type="button" mat-stroked-button 
+                (click)="previousStep()" class="nav-btn">
+          <mat-icon>arrow_back</mat-icon>
+          Précédent
+        </button>
+
+        <button *ngIf="currentStep < totalSteps" type="button" mat-raised-button 
+                color="primary" (click)="nextStep()" 
+                [disabled]="!canProceedToNext()" class="nav-btn">
+          Suivant
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+
+        <button *ngIf="currentStep === totalSteps" type="submit" mat-raised-button 
+                color="primary" [disabled]="registerForm.invalid || loading" class="submit-btn">
+          <mat-spinner *ngIf="loading" diameter="20" class="spinner"></mat-spinner>
+          <span *ngIf="!loading">Créer mon compte</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="login-section">
+      <p class="login-text">Déjà un compte ?</p>
+      <button mat-stroked-button color="primary" (click)="navigateToLogin()" class="login-btn">
+        Se connecter
+      </button>
+    </div>
+  </div>
+</div> 

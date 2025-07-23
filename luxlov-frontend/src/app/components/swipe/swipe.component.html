@@ -1,0 +1,109 @@
+<div class="swipe-container">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Chargement des profils...</p>
+  </div>
+
+  <!-- No More Profiles -->
+  <div *ngIf="!loading && !currentProfile" class="no-profiles">
+    <div class="no-profiles-content">
+      <mat-icon class="no-profiles-icon">sentiment_dissatisfied</mat-icon>
+      <h2>Aucun profil disponible</h2>
+      <p>Il n'y a plus de profils à afficher pour le moment.</p>
+      <p>Revenez plus tard pour découvrir de nouveaux profils !</p>
+      <button mat-raised-button color="primary" (click)="loadProfiles()">
+        Actualiser
+      </button>
+    </div>
+  </div>
+
+  <!-- Profile Card -->
+  <div *ngIf="currentProfile && !loading" class="profile-card-container">
+    <div class="profile-card"
+         [style.transform]="'translateX(' + transformX + 'px) rotate(' + rotation + 'deg)'"
+         (mousedown)="onMouseDown($event)"
+         (touchstart)="onTouchStart($event)"
+         (touchmove)="onTouchMove($event)"
+         (touchend)="onTouchEnd()">
+      
+      <!-- Profile Image -->
+      <div class="profile-image-container">
+        <img [src]="getProfileImage()" 
+             [alt]="currentProfile.firstName + ' ' + currentProfile.lastName"
+             class="profile-image">
+        
+        <!-- Like/Dislike Overlay -->
+        <div class="swipe-overlay like-overlay" 
+             [class.visible]="transformX > 50">
+          <mat-icon>favorite</mat-icon>
+          <span>LIKE</span>
+        </div>
+        <div class="swipe-overlay dislike-overlay" 
+             [class.visible]="transformX < -50">
+          <mat-icon>close</mat-icon>
+          <span>PASS</span>
+        </div>
+      </div>
+
+      <!-- Profile Info -->
+      <div class="profile-info">
+        <div class="profile-header">
+          <h2 class="profile-name">
+            {{ currentProfile.firstName }}, {{ getAge(currentProfile.birthDate) }}
+          </h2>
+          <mat-icon class="profile-location">location_on</mat-icon>
+          <span class="profile-location-text">{{ currentProfile.location }}</span>
+        </div>
+
+        <div class="profile-details">
+          <div class="detail-item" *ngIf="currentProfile.occupation">
+            <mat-icon>work</mat-icon>
+            <span>{{ currentProfile.occupation }}</span>
+          </div>
+          
+          <div class="detail-item" *ngIf="currentProfile.education">
+            <mat-icon>school</mat-icon>
+            <span>{{ currentProfile.education }}</span>
+          </div>
+
+          <div class="detail-item" *ngIf="currentProfile.bio">
+            <mat-icon>person</mat-icon>
+            <span>{{ currentProfile.bio }}</span>
+          </div>
+
+          <div class="detail-item" *ngIf="currentProfile.interests && currentProfile.interests.length > 0">
+            <mat-icon>favorite</mat-icon>
+            <div class="interests-tags">
+              <span class="interest-tag" *ngFor="let interest of currentProfile.interests">
+                {{ interest }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button mat-fab color="warn" class="action-btn dislike-btn" (click)="dislike()">
+        <mat-icon>close</mat-icon>
+      </button>
+      
+      <button mat-fab color="primary" class="action-btn like-btn" (click)="like()">
+        <mat-icon>favorite</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress Indicator -->
+  <div class="progress-indicator" *ngIf="profiles.length > 0">
+    <div class="progress-text">
+      {{ currentIndex + 1 }} / {{ profiles.length }}
+    </div>
+    <mat-progress-bar 
+      [value]="((currentIndex + 1) / profiles.length) * 100"
+      color="primary">
+    </mat-progress-bar>
+  </div>
+</div> 

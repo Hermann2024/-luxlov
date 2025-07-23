@@ -1,0 +1,11 @@
+com/luxlov/common/model/Message$MessageType.class
+com/luxlov/common/model/User.class
+com/luxlov/common/model/Message$MessageStatus.class
+com/luxlov/common/model/Match$MatchStatus.class
+com/luxlov/common/model/Subscription.class
+com/luxlov/common/model/User$Gender.class
+com/luxlov/common/model/User$UserStatus.class
+com/luxlov/common/model/Match.class
+com/luxlov/common/model/Message.class
+com/luxlov/common/model/Subscription$SubscriptionStatus.class
+com/luxlov/common/model/User$SubscriptionType.class
