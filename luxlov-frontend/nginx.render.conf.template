@@ -13,10 +13,8 @@ http {
     gzip on;
     gzip_types text/plain text/css application/javascript application/json;
 
-    upstream auth_upstream { server ${AUTH_HOST}; }
-    upstream matching_upstream { server ${MATCHING_HOST}; }
-    upstream messaging_upstream { server ${MESSAGING_HOST}; }
-    upstream subscription_upstream { server ${SUBSCRIPTION_HOST}; }
+    # Free Render: pas de DNS privé → proxy HTTPS public
+    resolver 1.1.1.1 8.8.8.8 valid=30s ipv6=off;
 
     server {
         listen ${PORT} default_server;
@@ -34,8 +32,9 @@ http {
         }
 
         location /api/auth/ {
-            proxy_pass http://auth_upstream/api/auth/;
-            proxy_set_header Host $host;
+            proxy_pass ${AUTH_ORIGIN}/api/auth/;
+            proxy_ssl_server_name on;
+            proxy_set_header Host ${AUTH_HOST_HEADER};
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
@@ -43,8 +42,9 @@ http {
         }
 
         location /api/matching/ {
-            proxy_pass http://matching_upstream/api/matching/;
-            proxy_set_header Host $host;
+            proxy_pass ${MATCHING_ORIGIN}/api/matching/;
+            proxy_ssl_server_name on;
+            proxy_set_header Host ${MATCHING_HOST_HEADER};
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
@@ -52,8 +52,9 @@ http {
         }
 
         location /api/messaging/ {
-            proxy_pass http://messaging_upstream/api/messaging/;
-            proxy_set_header Host $host;
+            proxy_pass ${MESSAGING_ORIGIN}/api/messaging/;
+            proxy_ssl_server_name on;
+            proxy_set_header Host ${MESSAGING_HOST_HEADER};
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
@@ -61,8 +62,9 @@ http {
         }
 
         location /api/subscription/ {
-            proxy_pass http://subscription_upstream/api/subscription/;
-            proxy_set_header Host $host;
+            proxy_pass ${SUBSCRIPTION_ORIGIN}/api/subscription/;
+            proxy_ssl_server_name on;
+            proxy_set_header Host ${SUBSCRIPTION_HOST_HEADER};
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
@@ -70,11 +72,12 @@ http {
         }
 
         location /ws/ {
-            proxy_pass http://messaging_upstream/ws/;
+            proxy_pass ${MESSAGING_ORIGIN}/ws/;
             proxy_http_version 1.1;
+            proxy_ssl_server_name on;
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection "upgrade";
-            proxy_set_header Host $host;
+            proxy_set_header Host ${MESSAGING_HOST_HEADER};
             proxy_read_timeout 86400;
         }
 

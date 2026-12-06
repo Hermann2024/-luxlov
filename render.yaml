@@ -1,6 +1,5 @@
 # Veloura — Blueprint Render (plan free)
-# Repo: Hermann2024/-luxlov
-# Render ajoute le suffixe projet "-j6nk" aux noms → hostnames = <name>-j6nk
+# Free = pas de réseau privé → URLs publiques https://*.onrender.com
 
 previewsEnabled: false
 
@@ -59,7 +58,7 @@ services:
       - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
         value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://vlr-auth-j6nk:10000
+        value: https://vlr-auth-j6nk.onrender.com
 
   - type: web
     name: vlr-messaging
@@ -85,9 +84,9 @@ services:
       - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
         value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://vlr-auth-j6nk:10000
+        value: https://vlr-auth-j6nk.onrender.com
       - key: MATCHING_SERVICE_URL
-        value: http://vlr-matching-j6nk:10000
+        value: https://vlr-matching-j6nk.onrender.com
       - key: OPENAI_API_KEY
         value: ""
       - key: OPENAI_MODEL
@@ -117,7 +116,7 @@ services:
       - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
         value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://vlr-auth-j6nk:10000
+        value: https://vlr-auth-j6nk.onrender.com
       - key: STRIPE_SECRET_KEY
         sync: false
       - key: STRIPE_PUBLISHABLE_KEY
@@ -144,11 +143,11 @@ services:
     dockerContext: ./luxlov-frontend
     healthCheckPath: /health
     envVars:
-      - key: AUTH_HOST
-        value: vlr-auth-j6nk:10000
-      - key: MATCHING_HOST
-        value: vlr-matching-j6nk:10000
-      - key: MESSAGING_HOST
-        value: vlr-messaging-j6nk:10000
-      - key: SUBSCRIPTION_HOST
-        value: vlr-subscription-j6nk:10000
+      - key: AUTH_ORIGIN
+        value: https://vlr-auth-j6nk.onrender.com
+      - key: MATCHING_ORIGIN
+        value: https://vlr-matching-j6nk.onrender.com
+      - key: MESSAGING_ORIGIN
+        value: https://vlr-messaging-j6nk.onrender.com
+      - key: SUBSCRIPTION_ORIGIN
+        value: https://vlr-subscription-j6nk.onrender.com
