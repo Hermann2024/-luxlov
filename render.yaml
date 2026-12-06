@@ -32,7 +32,6 @@ services:
     region: frankfurt
     dockerfilePath: ./docker/Dockerfile.auth-service
     dockerContext: .
-    healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
@@ -63,7 +62,6 @@ services:
     region: frankfurt
     dockerfilePath: ./docker/Dockerfile.matching-service
     dockerContext: .
-    healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
@@ -90,7 +88,6 @@ services:
     region: frankfurt
     dockerfilePath: ./docker/Dockerfile.messaging-service
     dockerContext: .
-    healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
@@ -123,7 +120,6 @@ services:
     region: frankfurt
     dockerfilePath: ./docker/Dockerfile.subscription-service
     dockerContext: .
-    healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
