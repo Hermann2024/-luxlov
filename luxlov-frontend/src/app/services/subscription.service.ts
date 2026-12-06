@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 export interface Subscription {
   id: number;
@@ -18,10 +19,12 @@ export interface Subscription {
 }
 
 export interface SubscriptionRequest {
-  type: 'PREMIUM' | 'VIP';
-  amount: number;
+  type?: 'PREMIUM' | 'VIP';
+  planId?: string;
+  amount?: number;
   paymentMethod: string;
-  transactionId: string;
+  phoneNumber?: string;
+  transactionId?: string;
 }
 
 export interface SubscriptionResponse {
@@ -48,7 +51,7 @@ export interface PaymentMethod {
   providedIn: 'root'
 })
 export class SubscriptionService {
-  private apiUrl = 'http://localhost:8083/api/subscription';
+  private apiUrl = environment.subscriptionServiceUrl;
 
   constructor(
     private http: HttpClient,
@@ -65,6 +68,10 @@ export class SubscriptionService {
     return this.http.get<SubscriptionStatusResponse>(`${this.apiUrl}/status`, { headers });
   }
 
+  getSubscriptionStatus(): Observable<any> {
+    return this.getStatus();
+  }
+
   renew(): Observable<SubscriptionResponse> {
     const headers = this.authService.getAuthHeaders();
     return this.http.post<SubscriptionResponse>(`${this.apiUrl}/renew`, {}, { headers });
@@ -73,6 +80,37 @@ export class SubscriptionService {
   getHistory(): Observable<Subscription[]> {
     const headers = this.authService.getAuthHeaders();
     return this.http.get<Subscription[]>(`${this.apiUrl}/history`, { headers });
+  }
+
+  getSubscriptionHistory(): Observable<any[]> {
+    return this.getHistory() as Observable<any[]>;
+  }
+
+  getStripeConfig(): Observable<{ enabled: boolean; publishableKey: string }> {
+    return this.http.get<{ enabled: boolean; publishableKey: string }>(
+      `${this.apiUrl}/public/stripe/config`
+    );
+  }
+
+  createStripeCheckout(planId: string, email?: string, userId?: number | string): Observable<{ url: string; sessionId: string }> {
+    return this.http.post<{ url: string; sessionId: string }>(
+      `${this.apiUrl}/public/stripe/checkout`,
+      { planId, email, userId: userId != null ? String(userId) : undefined }
+    );
+  }
+
+  confirmStripeCheckout(sessionId: string): Observable<SubscriptionResponse> {
+    const headers = this.authService.getAuthHeaders();
+    return this.http.post<SubscriptionResponse>(
+      `${this.apiUrl}/stripe/confirm`,
+      { sessionId },
+      { headers }
+    );
+  }
+
+  cancelSubscription(): Observable<SubscriptionResponse> {
+    const headers = this.authService.getAuthHeaders();
+    return this.http.post<SubscriptionResponse>(`${this.apiUrl}/cancel`, {}, { headers });
   }
 
   // Méthodes utilitaires

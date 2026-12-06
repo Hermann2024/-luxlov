@@ -1,0 +1,259 @@
+<div class="landing" [class.ready]="heroReady">
+  <!-- Nav -->
+  <header class="topnav" [class.scrolled]="scrolled">
+    <a class="brand" href="/" (click)="$event.preventDefault(); scrollTo('top')">
+      <span class="brand-mark">V</span>
+      <span class="brand-name">Veloura</span>
+    </a>
+    <nav class="topnav-links">
+      <button type="button" class="nav-link" (click)="scrollTo('affair')">Extraconjugal</button>
+      <button type="button" class="nav-link" (click)="scrollTo('services')">Services</button>
+      <button type="button" class="nav-link" (click)="scrollTo('pricing')">Abonnements</button>
+    </nav>
+    <div class="topnav-actions">
+      <button type="button" class="btn-ghost" (click)="goLogin()">Connexion</button>
+      <button type="button" class="btn-solid" (click)="goRegister()">Rejoindre</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="hero-media" aria-hidden="true">
+      <img
+        src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=2400&q=85"
+        alt=""
+        class="hero-photo"
+      />
+      <div class="hero-veil"></div>
+      <div class="hero-grain"></div>
+    </div>
+
+    <div class="hero-content">
+      <p class="brand-hero">Veloura</p>
+      <p class="hero-badge">Pour les personnes engagées · Adultes consentants</p>
+      <h1 class="hero-title">L’aventure. Sans que personne ne sache.</h1>
+      <p class="hero-lead">
+        La plateforme privée des rencontres extraconjugales.
+        Marié·e, en couple, ou simplement indisponible pour une histoire officielle —
+        ici, le désir reste confidentiel.
+      </p>
+      <div class="hero-ctas">
+        <button type="button" class="btn-solid btn-lg" (click)="goRegister('FEMALE')">
+          Femmes — gratuit
+        </button>
+        <button type="button" class="btn-outline btn-lg" (click)="goRegister('MALE')">
+          Hommes — s’abonner
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Affair positioning -->
+  <section class="section discretion" id="affair">
+    <div class="section-inner reveal">
+      <p class="eyebrow">Assumé · Discret · Sans lendemain</p>
+      <h2 class="section-title">Un site pour les infidèles consentants.</h2>
+      <p class="section-lead">
+        Veloura n’est pas un réseau social. C’est une adresse fermée pour l’adultère choisi :
+        passion courte, hôtel, après-midi libre — puis retour à votre vie. Zéro drama, zéro expo.
+      </p>
+
+      <div class="pillars">
+        <article class="pillar">
+          <span class="pillar-num">01</span>
+          <h3>Engagé·e ? Bienvenue.</h3>
+          <p>Conçu pour ceux qui ont déjà une vie — et qui veulent une parenthèse, pas un divorce.</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar-num">02</span>
+          <h3>Identité blindée</h3>
+          <p>Photos floutées, alias, pas de croisement Facebook. Votre conjoint·e ne doit rien voir.</p>
+        </article>
+        <article class="pillar">
+          <span class="pillar-num">03</span>
+          <h3>Sortie propre</h3>
+          <p>Pas de pression mariage. Pas de « et si on se voyait demain ». Juste l’accord du moment.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services for affairs -->
+  <section class="section services" id="services">
+    <div class="section-inner reveal">
+      <p class="eyebrow">Ce qui vous protège</p>
+      <h2 class="section-title">Services pensés pour l’infidélité.</h2>
+      <p class="section-lead">
+        Chaque fonction existe pour une seule raison : que votre aventure reste invisible
+        hors de Veloura.
+      </p>
+
+      <div class="service-grid">
+        <article class="service-card" *ngFor="let s of affairServices">
+          <span class="service-tag">{{ s.tag }}</span>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.copy }}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Atmosphere strip -->
+  <section class="atmosphere" aria-hidden="true">
+    <div class="atmosphere-media">
+      <img
+        src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=2000&q=85"
+        alt=""
+      />
+      <div class="atmosphere-veil"></div>
+    </div>
+    <blockquote class="atmosphere-quote reveal">
+      « Ce n’est pas une erreur. C’est un arrangement — choisi, consentant, confidentiel. »
+    </blockquote>
+  </section>
+
+  <!-- How -->
+  <section class="section how" id="how">
+    <div class="section-inner reveal">
+      <p class="eyebrow">Trois gestes</p>
+      <h2 class="section-title">Entrez. Jouez. Effacez.</h2>
+      <ol class="steps">
+        <li>
+          <strong>Profil discret</strong>
+          <span>Prénom ou alias. Photos floutées. Rien qui trahisse votre vrai nom ou votre ville exacte.</span>
+        </li>
+        <li>
+          <strong>Matchs ouverts à l’aventure</strong>
+          <span>Uniquement des adultes qui savent pourquoi ils sont là — extraconjugal, sans lendemain.</span>
+        </li>
+        <li>
+          <strong>Chat privé, puis disparition</strong>
+          <span>Convenez, rencontrez, revivez. Quittez l’app : tout reste derrière l’écran.</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Atmosphere / esprit -->
+  <section class="section spirit" id="spirit">
+    <div class="section-inner reveal">
+      <p class="eyebrow">L’esprit Veloura</p>
+      <h2 class="section-title">Le luxe, c’est le silence.</h2>
+      <p class="section-lead">
+        Pas de feed public. Pas de « amis en commun ». Une chambre privée pour le désir interdit —
+        et pour ceux qui refusent de se justifier.
+      </p>
+      <div class="spirit-grid">
+        <figure class="spirit-card" *ngFor="let face of spiritFaces">
+          <img [src]="face.image" [alt]="face.caption" />
+          <figcaption>{{ face.caption }}</figcaption>
+        </figure>
+      </div>
+      <div class="spirit-quotes">
+        <blockquote *ngFor="let q of spiritQuotes">
+          <p>« {{ q.text }} »</p>
+          <cite>{{ q.cite }}</cite>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section pricing" id="pricing">
+    <div class="section-inner reveal">
+      <p class="eyebrow">Abonnement · Facturation discrète</p>
+      <h2 class="section-title">Elle est invitée. Lui paie — sans laisser de trace claire.</h2>
+      <p class="section-lead">
+        Gratuit à vie pour les femmes. Accès Magie pour les hommes.
+        Paiement Stripe, libellé discret — pour que le relevé bancaire ne parle pas.
+      </p>
+
+      <div class="plans plans-4">
+        <div class="plan plan-free">
+          <p class="plan-label">Pour elle</p>
+          <h3 class="plan-name">Libre</h3>
+          <p class="plan-price"><span>0 €</span> / toujours</p>
+          <ul>
+            <li>Profil & messages complets</li>
+            <li>Matching prioritaire</li>
+            <li>Photos protégées</li>
+            <li>Aventure sans engagement</li>
+          </ul>
+          <button type="button" class="btn-solid" (click)="goRegister('FEMALE')">
+            Créer mon compte
+          </button>
+        </div>
+
+        <div class="plan plan-paid">
+          <p class="plan-label">Pour lui</p>
+          <h3 class="plan-name">Élan</h3>
+          <p class="plan-price"><span>24 €</span> / mois</p>
+          <ul>
+            <li>Profils & messages illimités</li>
+            <li>Mode incognito</li>
+            <li>Facture discrète</li>
+            <li>Annuler le dernier swipe</li>
+          </ul>
+          <button type="button" class="btn-outline-dark" (click)="goRegister('MALE')">
+            Choisir Élan
+          </button>
+        </div>
+
+        <div class="plan plan-paid plan-featured">
+          <p class="plan-label">Le plus choisi</p>
+          <h3 class="plan-name">Passion</h3>
+          <p class="plan-price"><span>58 €</span> / 3 mois</p>
+          <ul>
+            <li>Tout Élan inclus</li>
+            <li>~19 € / mois</li>
+            <li>Boost discret</li>
+            <li>Priorité matching</li>
+          </ul>
+          <button type="button" class="btn-solid" (click)="goRegister('MALE')">
+            Choisir Passion
+          </button>
+        </div>
+
+        <div class="plan plan-paid">
+          <p class="plan-label">Pour lui</p>
+          <h3 class="plan-name">Absolu</h3>
+          <p class="plan-price"><span>149 €</span> / an</p>
+          <ul>
+            <li>Tout Passion inclus</li>
+            <li>~12 € / mois</li>
+            <li>Badge Elite</li>
+            <li>Accès anticipé</li>
+          </ul>
+          <button type="button" class="btn-outline-dark" (click)="goRegister('MALE')">
+            Choisir Absolu
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="finale">
+    <div class="finale-inner reveal">
+      <p class="brand-hero finale-brand">Veloura</p>
+      <h2>Votre aventure mérite une porte fermée à clé.</h2>
+      <p>Rejoignez des adultes engagés qui cherchent l’aventure — pas une nouvelle relation officielle.</p>
+      <button type="button" class="btn-solid btn-lg" (click)="goRegister()">
+        Entrer dans Veloura
+      </button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-brand">
+      <span class="brand-mark">V</span>
+      <span>Veloura</span>
+    </div>
+    <p>© {{ 2026 }} Veloura — Rencontres extraconjugales pour adultes consentants. Discrétion garantie.</p>
+    <div class="footer-links">
+      <a href="#" (click)="$event.preventDefault()">Confidentialité</a>
+      <a href="#" (click)="$event.preventDefault()">Conditions</a>
+      <a href="#" (click)="$event.preventDefault()">Contact</a>
+    </div>
+  </footer>
+</div>

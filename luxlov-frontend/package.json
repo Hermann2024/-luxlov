@@ -1,7 +1,7 @@
 {
   "name": "luxlov-frontend",
   "version": "1.0.0",
-  "description": "Frontend Angular pour l'application de rencontre LuxLov",
+  "description": "Frontend Angular pour Veloura — rencontres discrètes",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

@@ -3,6 +3,7 @@ import { Client, IMessage, Stomp } from '@stomp/stompjs';
 import * as SockJS from 'sockjs-client';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 export interface ChatMessage {
   matchId: number;
@@ -33,7 +34,7 @@ export class ChatWebsocketService {
 
       this.stompClient = new Client({
         brokerURL: undefined,
-        webSocketFactory: () => new SockJS('http://localhost:8084/ws'),
+        webSocketFactory: () => new (SockJS as any)(environment.websocketUrl),
         connectHeaders: { Authorization: token },
         debug: (str) => console.log('WebSocket Debug:', str),
         reconnectDelay: 5000,

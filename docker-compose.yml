@@ -1,9 +1,6 @@
-version: '3.8'
-
 services:
-  # Base de données MariaDB
   mariadb:
-    image: mariadb:10.6
+    image: mariadb:10.11
     container_name: luxlov-mariadb
     environment:
       MYSQL_ROOT_PASSWORD: luxlov_root_password
@@ -11,91 +8,128 @@ services:
       MYSQL_USER: luxlov_user
       MYSQL_PASSWORD: luxlov_password
     ports:
-      - "3306:3306"
+      - "3308:3306"
     volumes:
       - mariadb_data:/var/lib/mysql
       - ./database/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     networks:
       - luxlov-network
 
-  # Service d'authentification
   auth-service:
     build:
-      context: ./auth-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: docker/Dockerfile.jvm
+      args:
+        SERVICE: auth-service
     container_name: luxlov-auth-service
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mariadb:3306/luxlov_auth
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/luxlov_auth
       SPRING_DATASOURCE_USERNAME: luxlov_user
       SPRING_DATASOURCE_PASSWORD: luxlov_password
-      JWT_SECRET: luxlov_jwt_secret_key_2024
+      JWT_SECRET: luxlov_jwt_secret_key_2024_docker_secure
+      SERVER_PORT: "8081"
+      MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
+      SPRING_MAIL_HOST: ""
     ports:
       - "8081:8081"
     depends_on:
-      - mariadb
+      mariadb:
+        condition: service_healthy
     networks:
       - luxlov-network
 
-  # Service de matching
   matching-service:
     build:
-      context: ./matching-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: docker/Dockerfile.jvm
+      args:
+        SERVICE: matching-service
     container_name: luxlov-matching-service
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mariadb:3306/luxlov_matching
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/luxlov_matching
       SPRING_DATASOURCE_USERNAME: luxlov_user
       SPRING_DATASOURCE_PASSWORD: luxlov_password
       AUTH_SERVICE_URL: http://auth-service:8081
+      SERVER_PORT: "8082"
     ports:
       - "8082:8082"
     depends_on:
-      - mariadb
-      - auth-service
+      mariadb:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
     networks:
       - luxlov-network
 
-  # Service de messagerie
   messaging-service:
     build:
-      context: ./messaging-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: docker/Dockerfile.jvm
+      args:
+        SERVICE: messaging-service
     container_name: luxlov-messaging-service
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mariadb:3306/luxlov_messaging
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/luxlov_messaging
       SPRING_DATASOURCE_USERNAME: luxlov_user
       SPRING_DATASOURCE_PASSWORD: luxlov_password
       AUTH_SERVICE_URL: http://auth-service:8081
       MATCHING_SERVICE_URL: http://matching-service:8082
+      SERVER_PORT: "8083"
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
     ports:
       - "8083:8083"
     depends_on:
-      - mariadb
-      - auth-service
-      - matching-service
+      mariadb:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      matching-service:
+        condition: service_started
     networks:
       - luxlov-network
 
-  # Service d'abonnement
   subscription-service:
     build:
-      context: ./subscription-service
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: docker/Dockerfile.jvm
+      args:
+        SERVICE: subscription-service
     container_name: luxlov-subscription-service
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mariadb:3306/luxlov_subscription
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/luxlov_subscription
       SPRING_DATASOURCE_USERNAME: luxlov_user
       SPRING_DATASOURCE_PASSWORD: luxlov_password
       AUTH_SERVICE_URL: http://auth-service:8081
+      SERVER_PORT: "8084"
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_MONTHLY: ${STRIPE_PRICE_MONTHLY:-}
+      STRIPE_PRICE_QUARTERLY: ${STRIPE_PRICE_QUARTERLY:-}
+      STRIPE_PRICE_YEARLY: ${STRIPE_PRICE_YEARLY:-}
+      STRIPE_SUCCESS_URL: ${STRIPE_SUCCESS_URL:-http://localhost/subscription?checkout=success}
+      STRIPE_CANCEL_URL: ${STRIPE_CANCEL_URL:-http://localhost/subscription?checkout=cancel}
     ports:
       - "8084:8084"
     depends_on:
-      - mariadb
-      - auth-service
+      mariadb:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
     networks:
       - luxlov-network
 
-  # Frontend Angular
   frontend:
     build:
       context: ./luxlov-frontend
@@ -111,7 +145,6 @@ services:
     networks:
       - luxlov-network
 
-  # Redis pour le cache (optionnel)
   redis:
     image: redis:7-alpine
     container_name: luxlov-redis
@@ -119,6 +152,8 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    profiles:
+      - full
     networks:
       - luxlov-network
 
@@ -128,4 +163,4 @@ volumes:
 
 networks:
   luxlov-network:
-    driver: bridge 
+    driver: bridge

@@ -30,6 +30,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 // Composants
 import { AppComponent } from './app.component';
+import { LandingComponent } from './components/landing/landing.component';
 import { LoginComponent } from './components/auth/login/login.component';
 import { RegisterComponent } from './components/auth/register/register.component';
 import { SwipeComponent } from './components/swipe/swipe.component';
@@ -38,6 +39,7 @@ import { ProfileComponent } from './components/profile/profile.component';
 import { SubscriptionComponent } from './components/subscription/subscription.component';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { MatchDialogComponent } from './components/swipe/match-dialog.component';
+import { ProtectMediaDirective } from './directives/protect-media.directive';
 
 // Services
 import { AuthService } from './services/auth.service';
@@ -45,6 +47,7 @@ import { MatchingService } from './services/matching.service';
 import { ChatService } from './services/chat.service';
 import { SubscriptionService } from './services/subscription.service';
 import { ChatWebsocketService } from './services/chat-websocket.service';
+import { PrivacyService } from './services/privacy.service';
 
 // Guards
 import { AuthGuard } from './guards/auth.guard';
@@ -55,6 +58,7 @@ import { AppRoutingModule } from './app-routing.module';
 @NgModule({
   declarations: [
     AppComponent,
+    LandingComponent,
     LoginComponent,
     RegisterComponent,
     SwipeComponent,
@@ -62,7 +66,8 @@ import { AppRoutingModule } from './app-routing.module';
     ProfileComponent,
     SubscriptionComponent,
     NavbarComponent,
-    MatchDialogComponent
+    MatchDialogComponent,
+    ProtectMediaDirective
   ],
   imports: [
     BrowserModule,
@@ -102,6 +107,7 @@ import { AppRoutingModule } from './app-routing.module';
     ChatService,
     SubscriptionService,
     ChatWebsocketService,
+    PrivacyService,
     AuthGuard
   ],
   bootstrap: [AppComponent]

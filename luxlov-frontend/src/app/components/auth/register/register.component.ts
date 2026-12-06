@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService, RegisterRequest } from '../../../services/auth.service';
 
@@ -27,6 +27,7 @@ export class RegisterComponent implements OnInit {
     private formBuilder: FormBuilder,
     private authService: AuthService,
     private router: Router,
+    private route: ActivatedRoute,
     private snackBar: MatSnackBar
   ) {
     this.registerForm = this.formBuilder.group({
@@ -51,6 +52,12 @@ export class RegisterComponent implements OnInit {
   ngOnInit(): void {
     if (this.authService.isLoggedIn()) {
       this.router.navigate(['/swipe']);
+      return;
+    }
+
+    const gender = this.route.snapshot.queryParamMap.get('gender');
+    if (gender && ['MALE', 'FEMALE', 'OTHER'].includes(gender)) {
+      this.registerForm.patchValue({ gender });
     }
   }
 
@@ -81,17 +88,17 @@ export class RegisterComponent implements OnInit {
   canProceedToNext(): boolean {
     switch (this.currentStep) {
       case 1:
-        return this.registerForm.get('firstName')?.valid &&
+        return !!(this.registerForm.get('firstName')?.valid &&
                this.registerForm.get('lastName')?.valid &&
                this.registerForm.get('email')?.valid &&
                this.registerForm.get('password')?.valid &&
                this.registerForm.get('confirmPassword')?.valid &&
-               !this.registerForm.hasError('passwordMismatch');
+               !this.registerForm.hasError('passwordMismatch'));
       case 2:
-        return this.registerForm.get('phoneNumber')?.valid &&
+        return !!(this.registerForm.get('phoneNumber')?.valid &&
                this.registerForm.get('dateOfBirth')?.valid &&
                this.registerForm.get('gender')?.valid &&
-               this.registerForm.get('interestedIn')?.valid;
+               this.registerForm.get('interestedIn')?.valid);
       default:
         return true;
     }
@@ -108,7 +115,7 @@ export class RegisterComponent implements OnInit {
         email: formData.email,
         password: formData.password,
         phoneNumber: formData.phoneNumber,
-        dateOfBirth: formData.dateOfBirth,
+        dateOfBirth: this.formatDateOfBirth(formData.dateOfBirth),
         gender: formData.gender,
         interestedIn: formData.interestedIn,
         bio: formData.bio || ''
@@ -141,6 +148,23 @@ export class RegisterComponent implements OnInit {
         }
       });
     }
+  }
+
+  private formatDateOfBirth(value: string | Date): string {
+    if (!value) {
+      return '';
+    }
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return value;
+    }
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return String(value);
+    }
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   getErrorMessage(field: string): string {

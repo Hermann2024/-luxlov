@@ -9,10 +9,8 @@ public class SendMessageRequest {
     @NotNull(message = "L'ID du match est obligatoire")
     private Long matchId;
     
-    @NotBlank(message = "Le contenu du message est obligatoire")
     private String content;
-    
-    @NotNull(message = "Le type de message est obligatoire")
+
     private Message.MessageType type = Message.MessageType.TEXT;
     
     private String mediaUrl;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
          http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
@@ -17,25 +17,19 @@
     <version>1.0.0</version>
     <packaging>pom</packaging>
     <name>LuxLov Dating App</name>
-    <description>Application de rencontre africaine avec système d'abonnement</description>
+    <description>LuxLov — rencontres discrètes</description>
 
     <properties>
         <java.version>17</java.version>
         <spring-cloud.version>2023.0.0</spring-cloud.version>
-        <spring-boot.version>3.2.0</spring-boot.version>
-        <mariadb.version>3.1.4</mariadb.version>
-        <jwt.version>0.11.5</jwt.version>
     </properties>
 
     <modules>
-        <module>gateway-service</module>
+        <module>common-lib</module>
         <module>auth-service</module>
-        <module>profile-service</module>
         <module>matching-service</module>
         <module>messaging-service</module>
         <module>subscription-service</module>
-        <module>notification-service</module>
-        <module>common-lib</module>
     </modules>
 
     <dependencyManagement>
@@ -50,14 +44,6 @@
         </dependencies>
     </dependencyManagement>
 
-    <dependencies>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
-
     <build>
         <plugins>
             <plugin>
@@ -66,4 +52,4 @@
             </plugin>
         </plugins>
     </build>
-</project> 
+</project>

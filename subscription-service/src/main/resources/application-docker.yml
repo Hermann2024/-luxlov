@@ -1,0 +1,26 @@
+server:
+  port: 8084
+
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+spring:
+  datasource:
+    driver-class-name: org.mariadb.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY:}
+  publishable-key: ${STRIPE_PUBLISHABLE_KEY:}
+  webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+  price-monthly: ${STRIPE_PRICE_MONTHLY:}
+  price-quarterly: ${STRIPE_PRICE_QUARTERLY:}
+  price-yearly: ${STRIPE_PRICE_YEARLY:}
+  success-url: ${STRIPE_SUCCESS_URL:http://localhost/subscription?checkout=success}
+  cancel-url: ${STRIPE_CANCEL_URL:http://localhost/subscription?checkout=cancel}

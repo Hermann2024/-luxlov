@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
+import { LandingComponent } from './components/landing/landing.component';
 import { LoginComponent } from './components/auth/login/login.component';
 import { RegisterComponent } from './components/auth/register/register.component';
 import { SwipeComponent } from './components/swipe/swipe.component';
@@ -11,39 +12,39 @@ import { SubscriptionComponent } from './components/subscription/subscription.co
 import { AuthGuard } from './guards/auth.guard';
 
 const routes: Routes = [
-  { path: '', redirectTo: '/swipe', pathMatch: 'full' },
+  { path: '', component: LandingComponent },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { 
-    path: 'swipe', 
-    component: SwipeComponent, 
-    canActivate: [AuthGuard] 
+  {
+    path: 'swipe',
+    component: SwipeComponent,
+    canActivate: [AuthGuard]
   },
-  { 
-    path: 'chat', 
-    component: ChatComponent, 
-    canActivate: [AuthGuard] 
+  {
+    path: 'chat',
+    component: ChatComponent,
+    canActivate: [AuthGuard]
   },
-  { 
-    path: 'chat/:matchId', 
-    component: ChatComponent, 
-    canActivate: [AuthGuard] 
+  {
+    path: 'chat/:matchId',
+    component: ChatComponent,
+    canActivate: [AuthGuard]
   },
-  { 
-    path: 'profile', 
-    component: ProfileComponent, 
-    canActivate: [AuthGuard] 
+  {
+    path: 'profile',
+    component: ProfileComponent,
+    canActivate: [AuthGuard]
   },
-  { 
-    path: 'subscription', 
-    component: SubscriptionComponent, 
-    canActivate: [AuthGuard] 
+  {
+    path: 'subscription',
+    component: SubscriptionComponent,
+    canActivate: [AuthGuard]
   },
-  { path: '**', redirectTo: '/swipe' }
+  { path: '**', redirectTo: '' }
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule]
 })
-export class AppRoutingModule { } 
+export class AppRoutingModule { }

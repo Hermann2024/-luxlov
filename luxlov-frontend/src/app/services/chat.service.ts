@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 export interface Message {
   id: number;
@@ -50,12 +51,25 @@ export interface UnreadCountResponse {
   providedIn: 'root'
 })
 export class ChatService {
-  private apiUrl = 'http://localhost:8084/api/messaging';
+  private apiUrl = environment.messagingServiceUrl;
 
   constructor(
     private http: HttpClient,
     private authService: AuthService
   ) { }
+
+  bootstrapMatch(payload: {
+    profileId: number;
+    firstName?: string;
+    occupation?: string;
+    city?: string;
+    bio?: string;
+    interests?: string[];
+    profilePicture?: string;
+  }): Observable<MessageResponse> {
+    const headers = this.authService.getAuthHeaders();
+    return this.http.post<MessageResponse>(`${this.apiUrl}/bootstrap-match`, payload, { headers });
+  }
 
   sendMessage(messageRequest: SendMessageRequest): Observable<MessageResponse> {
     const headers = this.authService.getAuthHeaders();

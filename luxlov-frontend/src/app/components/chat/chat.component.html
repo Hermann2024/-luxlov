@@ -2,21 +2,25 @@
   <!-- Conversations List -->
   <div class="conversations-panel">
     <div class="conversations-header">
-      <h2>Messages</h2>
-      <mat-icon>chat</mat-icon>
+      <div>
+        <p class="veloura-kicker">Veloura</p>
+        <h2>Messages</h2>
+      </div>
+      <span class="header-pill">Hors radar</span>
     </div>
 
     <!-- Loading Conversations -->
     <div *ngIf="conversationsLoading" class="loading-conversations">
       <mat-spinner diameter="30"></mat-spinner>
-      <span>Chargement des conversations...</span>
+      <span>Ouverture de vos salons privés…</span>
     </div>
 
     <!-- No Conversations -->
     <div *ngIf="!conversationsLoading && conversations.length === 0" class="no-conversations">
-      <mat-icon>chat_bubble_outline</mat-icon>
-      <p>Aucune conversation</p>
-      <span>Commencez à matcher pour avoir des conversations !</span>
+      <div class="empty-orb" aria-hidden="true"></div>
+      <p>Encore silencieux</p>
+      <span>Un match, et elle vous écrit. Allez swiper.</span>
+      <a routerLink="/swipe" class="empty-cta">Découvrir des profils</a>
     </div>
 
     <!-- Conversations List -->
@@ -29,7 +33,7 @@
         <div class="conversation-avatar">
           <img [src]="getProfileImage(conversation.matchedUser)" 
                [alt]="conversation.matchedUser.firstName"
-               class="avatar-image">
+               class="avatar-image avatar-blurred">
           <div *ngIf="hasUnreadMessages(conversation.matchedUser.id)" 
                class="unread-badge">
             {{ getUnreadCount(conversation.matchedUser.id) }}
@@ -46,7 +50,9 @@
           
           <div class="conversation-preview">
             <p class="last-message" *ngIf="conversation.lastMessage">
-              {{ conversation.lastMessage.content }}
+              {{ conversation.lastMessage.type === 'IMAGE' || conversation.lastMessage.mediaUrl
+                ? '📷 Photo'
+                : conversation.lastMessage.content }}
             </p>
             <p class="no-messages" *ngIf="!conversation.lastMessage">
               Aucun message
@@ -61,9 +67,17 @@
   <div class="messages-panel">
     <!-- No Conversation Selected -->
     <div *ngIf="!selectedConversation" class="no-conversation-selected">
-      <mat-icon>chat_bubble_outline</mat-icon>
-      <h2>Sélectionnez une conversation</h2>
-      <p>Choisissez une conversation pour commencer à chatter</p>
+      <div class="stage-art" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <p class="veloura-kicker">Salon privé</p>
+      <h2>Choisissez un fil</h2>
+      <p>Ici, les conversations sont confidentielles — photos floutées, ton humain, zéro spectacle.</p>
+      <ul class="stage-points">
+        <li>Elle entame souvent la discussion</li>
+        <li>Identité protégée</li>
+        <li>Réponses naturelles, sans script froid</li>
+      </ul>
     </div>
 
     <!-- Selected Conversation -->
@@ -73,7 +87,7 @@
         <div class="conversation-user-info">
           <img [src]="getProfileImage(selectedConversation.matchedUser)" 
                [alt]="selectedConversation.matchedUser.firstName"
-               class="user-avatar">
+               class="user-avatar avatar-blurred">
           <div class="user-details">
             <h3>{{ selectedConversation.matchedUser.firstName }}</h3>
             <span class="user-status" *ngIf="selectedConversation.matchedUser.isOnline">
@@ -93,22 +107,38 @@
 
         <!-- No Messages -->
         <div *ngIf="!messagesLoading && messages.length === 0" class="no-messages">
-          <mat-icon>message</mat-icon>
-          <p>Aucun message</p>
-          <span>Envoyez le premier message !</span>
+          <div class="empty-orb small" aria-hidden="true"></div>
+          <p>Elle va bientôt écrire…</p>
+          <span>Ton franc, rendez-vous clair — hors WhatsApp familial.</span>
         </div>
 
         <!-- Messages List -->
         <div *ngIf="!messagesLoading && messages.length > 0" class="messages-list">
-          <div *ngFor="let message of messages" 
+          <div *ngFor="let message of messages; let i = index"
                class="message-item"
                [class.my-message]="isMyMessage(message)"
                [class.other-message]="!isMyMessage(message)">
             
             <div class="message-content">
-              <div class="message-bubble">
-                <p class="message-text">{{ message.content }}</p>
-                <span class="message-time">{{ formatMessageTime(message.timestamp) }}</span>
+              <div class="message-bubble" [class.image-bubble]="isImageMessage(message)">
+                <div *ngIf="isImageMessage(message)" class="image-wrap">
+                  <img [src]="message.mediaUrl"
+                       [alt]="message.content || 'Photo'"
+                       class="message-image"
+                       [appProtectMedia]="!isPhotoRevealed(message, i)"
+                       [protectBlurPx]="blurStrength"
+                       [protectWatermark]="watermark"
+                       (click)="openImage(message.mediaUrl, message, i)" />
+                  <button *ngIf="!isPhotoRevealed(message, i)"
+                          type="button"
+                          class="reveal-photo"
+                          (click)="revealPhoto(message, i)">
+                    <mat-icon>visibility</mat-icon>
+                    Révéler la photo
+                  </button>
+                </div>
+                <p class="message-text" *ngIf="!isImageMessage(message)">{{ message.content }}</p>
+                <span class="message-time">{{ formatMessageTime(message.timestamp || message.sentAt) }}</span>
               </div>
               
               <div class="message-status" *ngIf="isMyMessage(message)">
@@ -123,11 +153,36 @@
 
       <!-- Message Input -->
       <div class="message-input-container">
+        <div class="photo-preview-bar" *ngIf="photoPreview">
+          <img [src]="photoPreview" alt="Aperçu" class="photo-preview-thumb" />
+          <div class="photo-preview-meta">
+            <span>{{ photoFileName || 'Photo' }}</span>
+            <button type="button" class="preview-cancel" (click)="clearPhoto()" [disabled]="uploadingPhoto">
+              Retirer
+            </button>
+          </div>
+        </div>
+
         <div class="message-input-wrapper">
+          <input #photoInput
+                 type="file"
+                 accept="image/jpeg,image/png,image/webp,image/gif"
+                 hidden
+                 (change)="onPhotoSelected($event)" />
+
+          <button mat-icon-button
+                  type="button"
+                  class="attach-button"
+                  [disabled]="uploadingPhoto || !selectedConversation"
+                  (click)="photoInput.click()"
+                  matTooltip="Envoyer une photo">
+            <mat-icon>photo_camera</mat-icon>
+          </button>
+
           <textarea #messageInput
                     [(ngModel)]="newMessage"
                     (keypress)="onKeyPress($event)"
-                    placeholder="Tapez votre message..."
+                    [placeholder]="photoPreview ? 'Ajouter une légende (optionnel)…' : 'Écrire un message…'"
                     class="message-input"
                     rows="1"
                     maxlength="500">
@@ -135,14 +190,16 @@
           
           <button mat-icon-button 
                   class="send-button"
-                  [disabled]="!newMessage.trim()"
+                  [disabled]="uploadingPhoto || (!newMessage.trim() && !photoPreview)"
                   (click)="sendMessage()">
-            <mat-icon>send</mat-icon>
+            <mat-spinner *ngIf="uploadingPhoto" diameter="18"></mat-spinner>
+            <mat-icon *ngIf="!uploadingPhoto">send</mat-icon>
           </button>
         </div>
         
         <div class="message-counter">
-          {{ newMessage.length }}/500
+          <span>Photos & messages privés</span>
+          <span>{{ newMessage.length }}/500</span>
         </div>
       </div>
     </div>

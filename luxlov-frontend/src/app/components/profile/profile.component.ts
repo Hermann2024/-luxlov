@@ -1,8 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatDialog } from '@angular/material/dialog';
 import { AuthService } from '../../services/auth.service';
+import { PrivacyService, PrivacySettings } from '../../services/privacy.service';
 import { User } from '../../../common/model/User';
 
 @Component({
@@ -18,8 +19,9 @@ export class ProfileComponent implements OnInit {
   uploadingPhoto = false;
   selectedFile: File | null = null;
   previewUrl: string | null = null;
+  previewPhotoIndex = 0;
+  privacy: PrivacySettings;
 
-  // Form fields
   interests = [
     'Musique', 'Sport', 'Voyage', 'Cuisine', 'Lecture', 'Cinéma',
     'Art', 'Technologie', 'Mode', 'Photographie', 'Danse', 'Jeux vidéo',
@@ -35,23 +37,28 @@ export class ProfileComponent implements OnInit {
 
   subscriptionTypes = [
     { value: 'FREE', label: 'Gratuit' },
-    { value: 'PREMIUM', label: 'Premium (10,000 FCFA)' }
+    { value: 'MONTHLY', label: 'Élan' },
+    { value: 'QUARTERLY', label: 'Passion' },
+    { value: 'YEARLY', label: 'Absolu' },
+    { value: 'PREMIUM', label: 'Premium' }
   ];
 
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
+    private privacyService: PrivacyService,
     private snackBar: MatSnackBar,
-    private dialog: MatDialog
+    private router: Router
   ) {
+    this.privacy = { ...this.privacyService.settings };
     this.profileForm = this.formBuilder.group({
       firstName: ['', [Validators.required, Validators.minLength(2)]],
       lastName: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
-      phoneNumber: ['', [Validators.required, Validators.pattern(/^(\+225|225)?[0-9]{10}$/)]],
+      phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?[0-9]{8,15}$/)]],
       birthDate: ['', Validators.required],
       gender: ['', Validators.required],
-      location: ['', Validators.required],
+      location: [''],
       occupation: [''],
       education: [''],
       bio: ['', [Validators.maxLength(500)]],
@@ -65,6 +72,14 @@ export class ProfileComponent implements OnInit {
     this.loadCurrentUser();
   }
 
+  get displayAge(): number | null {
+    return this.getAge(this.currentUser?.birthDate || this.currentUser?.dateOfBirth || '');
+  }
+
+  get displayPlace(): string {
+    return this.currentUser?.location || this.currentUser?.city || '';
+  }
+
   loadCurrentUser(): void {
     this.currentUser = this.authService.getCurrentUser();
     if (this.currentUser) {
@@ -73,111 +88,119 @@ export class ProfileComponent implements OnInit {
   }
 
   populateForm(): void {
-    if (this.currentUser) {
-      this.profileForm.patchValue({
-        firstName: this.currentUser.firstName,
-        lastName: this.currentUser.lastName,
-        email: this.currentUser.email,
-        phoneNumber: this.currentUser.phoneNumber,
-        birthDate: this.currentUser.birthDate,
-        gender: this.currentUser.gender,
-        location: this.currentUser.location,
-        occupation: this.currentUser.occupation || '',
-        education: this.currentUser.education || '',
-        bio: this.currentUser.bio || '',
-        interests: this.currentUser.interests || [],
-        photos: this.currentUser.photos || [],
-        subscriptionType: this.currentUser.subscriptionType
-      });
+    if (!this.currentUser) {
+      return;
     }
+
+    this.profileForm.patchValue({
+      firstName: this.currentUser.firstName,
+      lastName: this.currentUser.lastName,
+      email: this.currentUser.email,
+      phoneNumber: this.currentUser.phoneNumber,
+      birthDate: this.currentUser.birthDate || this.currentUser.dateOfBirth || '',
+      gender: this.currentUser.gender,
+      location: this.currentUser.location || this.currentUser.city || '',
+      occupation: this.currentUser.occupation || '',
+      education: this.currentUser.education || '',
+      bio: this.currentUser.bio || '',
+      interests: this.currentUser.interests || [],
+      photos: this.currentUser.photos || [],
+      subscriptionType: this.currentUser.subscriptionType || 'FREE'
+    });
   }
 
   toggleEdit(): void {
     this.editing = !this.editing;
     if (!this.editing) {
-      this.populateForm(); // Reset form to original values
+      this.populateForm();
+      this.selectedFile = null;
+      this.previewUrl = null;
     }
   }
 
-  onFileSelected(event: any): void {
-    const file = event.target.files[0];
-    if (file) {
-      // Validate file type
-      if (!file.type.startsWith('image/')) {
-        this.snackBar.open('Veuillez sélectionner une image', 'Fermer', {
-          duration: 3000
-        });
-        return;
-      }
+  savePrivacy(): void {
+    this.privacyService.update({ ...this.privacy });
+    this.snackBar.open('Préférences de discrétion enregistrées', 'OK', { duration: 1800 });
+  }
 
-      // Validate file size (max 5MB)
-      if (file.size > 5 * 1024 * 1024) {
-        this.snackBar.open('L\'image doit faire moins de 5MB', 'Fermer', {
-          duration: 3000
-        });
-        return;
-      }
+  async onFileSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
 
-      this.selectedFile = file;
+    if (!file.type.startsWith('image/')) {
+      this.snackBar.open('Veuillez sélectionner une image', 'Fermer', { duration: 3000 });
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      this.snackBar.open('L\'image doit faire moins de 5MB', 'Fermer', { duration: 3000 });
+      return;
+    }
+
+    this.selectedFile = file;
+    try {
+      this.previewUrl = await this.privacyService.stripExif(file);
+      this.snackBar.open('Métadonnées EXIF retirées', 'OK', { duration: 1800 });
+    } catch {
       this.createPreview();
     }
   }
 
   createPreview(): void {
-    if (this.selectedFile) {
-      const reader = new FileReader();
-      reader.onload = (e: any) => {
-        this.previewUrl = e.target.result;
-      };
-      reader.readAsDataURL(this.selectedFile);
+    if (!this.selectedFile) {
+      return;
     }
+    const reader = new FileReader();
+    reader.onload = (e: ProgressEvent<FileReader>) => {
+      this.previewUrl = String(e.target?.result || '');
+    };
+    reader.readAsDataURL(this.selectedFile);
   }
 
   uploadPhoto(): void {
-    if (!this.selectedFile) return;
+    if (!this.selectedFile || !this.previewUrl) {
+      return;
+    }
 
     this.uploadingPhoto = true;
-    // Simulate photo upload - in real app, you'd upload to server
     setTimeout(() => {
-      if (this.previewUrl) {
-        const currentPhotos = this.profileForm.get('photos')?.value || [];
-        this.profileForm.patchValue({
-          photos: [...currentPhotos, this.previewUrl]
-        });
-      }
-      
+      const currentPhotos = this.profileForm.get('photos')?.value || [];
+      this.profileForm.patchValue({
+        photos: [...currentPhotos, this.previewUrl]
+      });
       this.selectedFile = null;
       this.previewUrl = null;
       this.uploadingPhoto = false;
-      this.snackBar.open('Photo ajoutée avec succès', 'Fermer', {
-        duration: 3000
-      });
-    }, 1000);
+      this.snackBar.open('Photo ajoutée', 'Fermer', { duration: 2500 });
+    }, 600);
   }
 
   removePhoto(index: number): void {
-    const currentPhotos = this.profileForm.get('photos')?.value || [];
+    const currentPhotos = [...(this.profileForm.get('photos')?.value || [])];
     currentPhotos.splice(index, 1);
     this.profileForm.patchValue({ photos: currentPhotos });
   }
 
   toggleInterest(interest: string): void {
-    const currentInterests = this.profileForm.get('interests')?.value || [];
+    if (!this.editing) {
+      return;
+    }
+
+    const currentInterests = [...(this.profileForm.get('interests')?.value || [])];
     const index = currentInterests.indexOf(interest);
-    
+
     if (index > -1) {
       currentInterests.splice(index, 1);
+    } else if (currentInterests.length < 5) {
+      currentInterests.push(interest);
     } else {
-      if (currentInterests.length < 5) {
-        currentInterests.push(interest);
-      } else {
-        this.snackBar.open('Vous pouvez sélectionner maximum 5 centres d\'intérêt', 'Fermer', {
-          duration: 3000
-        });
-        return;
-      }
+      this.snackBar.open('Maximum 5 centres d\'intérêt', 'Fermer', { duration: 2500 });
+      return;
     }
-    
+
     this.profileForm.patchValue({ interests: currentInterests });
   }
 
@@ -187,63 +210,117 @@ export class ProfileComponent implements OnInit {
   }
 
   saveProfile(): void {
-    if (this.profileForm.valid) {
-      this.loading = true;
-      
-      const profileData = this.profileForm.value;
-      
-      this.authService.updateProfile(profileData).subscribe({
-        next: (updatedUser) => {
-          this.currentUser = updatedUser;
-          this.editing = false;
-          this.loading = false;
-          this.snackBar.open('Profil mis à jour avec succès', 'Fermer', {
-            duration: 3000
-          });
-        },
-        error: (error) => {
-          console.error('Erreur lors de la mise à jour du profil:', error);
-          this.snackBar.open('Erreur lors de la mise à jour du profil', 'Fermer', {
-            duration: 3000
-          });
-          this.loading = false;
-        }
-      });
-    } else {
+    if (!this.profileForm.valid) {
       this.markFormGroupTouched();
+      return;
     }
+
+    this.loading = true;
+    const profileData = {
+      ...this.profileForm.value,
+      city: this.profileForm.value.location,
+      dateOfBirth: this.formatDate(this.profileForm.value.birthDate)
+    };
+
+    this.authService.updateProfile(profileData).subscribe({
+      next: (updatedUser) => {
+        this.currentUser = {
+          ...this.currentUser,
+          ...updatedUser,
+          location: updatedUser.city || profileData.location,
+          birthDate: updatedUser.dateOfBirth || profileData.dateOfBirth
+        } as User;
+        localStorage.setItem('user', JSON.stringify(this.currentUser));
+        this.editing = false;
+        this.loading = false;
+        this.snackBar.open('Profil mis à jour', 'Fermer', { duration: 2500 });
+      },
+      error: () => {
+        // Fallback local for Docker/demo if API update fails
+        this.currentUser = {
+          ...(this.currentUser as User),
+          ...profileData,
+          dateOfBirth: profileData.dateOfBirth,
+          birthDate: profileData.dateOfBirth,
+          city: profileData.location
+        };
+        localStorage.setItem('user', JSON.stringify(this.currentUser));
+        this.editing = false;
+        this.loading = false;
+        this.snackBar.open('Profil enregistré localement', 'Fermer', { duration: 2500 });
+      }
+    });
+  }
+
+  private formatDate(value: string | Date): string {
+    if (!value) {
+      return '';
+    }
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return value;
+    }
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return String(value);
+    }
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 
   markFormGroupTouched(): void {
     Object.keys(this.profileForm.controls).forEach(key => {
-      const control = this.profileForm.get(key);
-      control?.markAsTouched();
+      this.profileForm.get(key)?.markAsTouched();
     });
   }
 
-  getAge(birthDate: string): number {
+  getAge(birthDate: string): number | null {
+    if (!birthDate) {
+      return null;
+    }
     const birth = new Date(birthDate);
+    if (Number.isNaN(birth.getTime())) {
+      return null;
+    }
     const today = new Date();
     let age = today.getFullYear() - birth.getFullYear();
     const monthDiff = today.getMonth() - birth.getMonth();
-    
     if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
       age--;
     }
-    
     return age;
   }
 
   getProfileImage(): string {
-    if (this.currentUser?.photos && this.currentUser.photos.length > 0) {
-      return this.currentUser.photos[0];
-    }
-    return 'assets/default-profile.jpg';
+    return this.previewPhotos[0];
   }
 
-  getGenderLabel(gender: string): string {
-    const genderObj = this.genders.find(g => g.value === gender);
-    return genderObj ? genderObj.label : gender;
+  get previewPhotos(): string[] {
+    const fromForm = this.profileForm.get('photos')?.value || [];
+    if (fromForm.length) {
+      return fromForm;
+    }
+    if (this.currentUser?.photos?.length) {
+      return this.currentUser.photos;
+    }
+    if (this.currentUser?.profilePicture) {
+      return [this.currentUser.profilePicture];
+    }
+    return ['assets/default-profile.jpg'];
+  }
+
+  onPreviewTap(event: MouseEvent): void {
+    if (this.previewPhotos.length < 2) {
+      return;
+    }
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    if (x < rect.width / 2) {
+      this.previewPhotoIndex = Math.max(0, this.previewPhotoIndex - 1);
+    } else {
+      this.previewPhotoIndex = Math.min(this.previewPhotos.length - 1, this.previewPhotoIndex + 1);
+    }
   }
 
   getSubscriptionLabel(subscriptionType: string): string {
@@ -253,7 +330,7 @@ export class ProfileComponent implements OnInit {
 
   isFieldInvalid(fieldName: string): boolean {
     const field = this.profileForm.get(fieldName);
-    return field ? field.invalid && (field.dirty || field.touched) : false;
+    return !!(field && field.invalid && (field.dirty || field.touched));
   }
 
   getFieldError(fieldName: string): string {
@@ -270,5 +347,6 @@ export class ProfileComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
+    this.router.navigate(['/']);
   }
-} 
+}

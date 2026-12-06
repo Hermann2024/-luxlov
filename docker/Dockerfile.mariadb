@@ -1,0 +1,9 @@
+FROM mariadb:10.11
+
+COPY database/init/ /docker-entrypoint-initdb.d/
+
+ENV MYSQL_DATABASE=luxlov_auth \
+    MYSQL_USER=luxlov_user \
+    MYSQL_PASSWORD=luxlov_password
+
+EXPOSE 3306

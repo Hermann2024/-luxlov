@@ -11,7 +11,7 @@ export const environment = {
   websocketUrl: 'ws://localhost:8083/ws',
   
   // Configuration de l'application
-  appName: 'LuxLov - Dating Africain',
+  appName: 'Veloura',
   appVersion: '1.0.0',
   
   // Configuration des paiements
@@ -26,21 +26,21 @@ export const environment = {
   // Configuration des abonnements
   subscriptionPlans: {
     PREMIUM_MONTHLY: {
-      name: 'Premium Mensuel',
-      price: 10000,
-      currency: 'FCFA',
+      name: 'Élan',
+      price: 24,
+      currency: 'EUR',
       duration: '1 mois'
     },
     PREMIUM_QUARTERLY: {
-      name: 'Premium Trimestriel',
-      price: 25000,
-      currency: 'FCFA',
+      name: 'Passion',
+      price: 58,
+      currency: 'EUR',
       duration: '3 mois'
     },
     PREMIUM_YEARLY: {
-      name: 'Premium Annuel',
-      price: 80000,
-      currency: 'FCFA',
+      name: 'Absolu',
+      price: 149,
+      currency: 'EUR',
       duration: '12 mois'
     }
   }

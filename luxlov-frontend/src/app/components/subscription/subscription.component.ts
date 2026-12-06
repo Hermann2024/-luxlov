@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SubscriptionService } from '../../services/subscription.service';
 import { AuthService } from '../../services/auth.service';
 import { User } from '../../../common/model/User';
@@ -20,6 +21,8 @@ export class SubscriptionComponent implements OnInit {
   loading = false;
   historyLoading = false;
   processingPayment = false;
+  stripeEnabled = false;
+  stripeCheckoutLoading = false;
 
   // Payment methods
   paymentMethods = [
@@ -30,48 +33,52 @@ export class SubscriptionComponent implements OnInit {
     { value: 'CARD', label: 'Carte bancaire', icon: 'credit_card' }
   ];
 
-  // Subscription plans
+  // Subscription plans — gratuit pour les femmes côté produit
+  isWoman = false;
+
   subscriptionPlans = [
     {
       id: 'PREMIUM_MONTHLY',
-      name: 'Premium Mensuel',
-      price: 10000,
-      currency: 'FCFA',
+      name: 'Élan',
+      price: 24,
+      currency: 'EUR',
       duration: '1 mois',
+      stripePriceEnv: 'monthly',
       features: [
-        'Profils illimités',
-        'Messages illimités',
-        'Voir qui vous a liké',
-        'Annuler le dernier swipe',
-        'Boost de profil',
-        'Pas de publicités'
+        'Profils & messages illimités',
+        'Mode incognito (vu sans être vu)',
+        'Facturation discrète',
+        'Annuler le dernier swipe'
       ],
       popular: false
     },
     {
       id: 'PREMIUM_QUARTERLY',
-      name: 'Premium Trimestriel',
-      price: 25000,
-      currency: 'FCFA',
+      name: 'Passion',
+      price: 58,
+      currency: 'EUR',
       duration: '3 mois',
+      stripePriceEnv: 'quarterly',
       features: [
-        'Tous les avantages Premium',
-        'Économisez 17%',
-        'Accès prioritaire au support'
+        'Tout Élan inclus',
+        '~19 € / mois',
+        'Boost discret',
+        'Support prioritaire'
       ],
       popular: true
     },
     {
       id: 'PREMIUM_YEARLY',
-      name: 'Premium Annuel',
-      price: 80000,
-      currency: 'FCFA',
+      name: 'Absolu',
+      price: 149,
+      currency: 'EUR',
       duration: '12 mois',
+      stripePriceEnv: 'yearly',
       features: [
-        'Tous les avantages Premium',
-        'Économisez 33%',
-        'Accès prioritaire au support',
-        'Fonctionnalités exclusives'
+        'Tout Passion inclus',
+        '~12 € / mois',
+        'Badge Elite',
+        'Accès anticipé'
       ],
       popular: false
     }
@@ -82,7 +89,9 @@ export class SubscriptionComponent implements OnInit {
     private subscriptionService: SubscriptionService,
     private authService: AuthService,
     private snackBar: MatSnackBar,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private route: ActivatedRoute,
+    private router: Router
   ) {
     this.subscriptionForm = this.formBuilder.group({
       planId: ['', Validators.required],
@@ -94,8 +103,76 @@ export class SubscriptionComponent implements OnInit {
 
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser();
+    this.isWoman = this.currentUser?.gender === 'FEMALE';
     this.loadCurrentSubscription();
     this.loadSubscriptionHistory();
+    this.subscriptionService.getStripeConfig().subscribe({
+      next: (cfg) => { this.stripeEnabled = !!cfg?.enabled; },
+      error: () => { this.stripeEnabled = false; }
+    });
+    this.handleStripeReturn();
+  }
+
+  private handleStripeReturn(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const checkout = params.get('checkout');
+    const sessionId = params.get('session_id');
+    if (checkout === 'cancel') {
+      this.snackBar.open('Paiement Stripe annulé', 'Fermer', { duration: 4000 });
+      this.router.navigate([], { queryParams: {}, replaceUrl: true });
+      return;
+    }
+    if (checkout === 'success' && sessionId) {
+      this.snackBar.open('Confirmation du paiement…', undefined, { duration: 2500 });
+      this.subscriptionService.confirmStripeCheckout(sessionId).subscribe({
+        next: (res) => {
+          if (res?.success) {
+            this.snackBar.open(res.message || 'Abonnement Stripe activé', 'OK', { duration: 4500 });
+            this.loadCurrentSubscription();
+            this.loadSubscriptionHistory();
+          } else {
+            this.snackBar.open(res?.message || 'Paiement non confirmé', 'Fermer', { duration: 5000 });
+          }
+          this.router.navigate([], { queryParams: {}, replaceUrl: true });
+        },
+        error: (err) => {
+          this.snackBar.open(err?.error?.message || 'Erreur confirmation Stripe', 'Fermer', { duration: 5000 });
+          this.router.navigate([], { queryParams: {}, replaceUrl: true });
+        }
+      });
+    }
+  }
+
+  payWithStripe(): void {
+    const plan = this.getSelectedPlan();
+    if (!plan) {
+      this.snackBar.open('Choisissez un plan', 'Fermer', { duration: 3000 });
+      return;
+    }
+    if (!this.stripeEnabled) {
+      this.snackBar.open('Stripe non configuré — clés manquantes dans .env', 'Fermer', { duration: 4500 });
+      return;
+    }
+    this.stripeCheckoutLoading = true;
+    this.subscriptionService.createStripeCheckout(
+      plan.id,
+      this.currentUser?.email,
+      this.currentUser?.id
+    ).subscribe({
+      next: (res) => {
+        this.stripeCheckoutLoading = false;
+        if (res?.url) {
+          window.location.href = res.url;
+        } else {
+          this.snackBar.open('Session Stripe invalide', 'Fermer', { duration: 4000 });
+        }
+      },
+      error: (err) => {
+        this.stripeCheckoutLoading = false;
+        const msg = err?.error?.message || 'Impossible de démarrer Stripe Checkout';
+        this.snackBar.open(msg, 'Fermer', { duration: 5000 });
+      }
+    });
   }
 
   loadCurrentSubscription(): void {
@@ -264,7 +341,10 @@ export class SubscriptionComponent implements OnInit {
   }
 
   formatPrice(price: number): string {
-    return price.toLocaleString('fr-FR') + ' FCFA';
+    if (price === 0) {
+      return 'Gratuit';
+    }
+    return price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
   }
 
   getSubscriptionStatusLabel(status: string): string {

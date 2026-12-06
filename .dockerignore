@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.angular
+**/.git
+**/target
+**/*.md
+luxlov-frontend
+.idea
+.vscode

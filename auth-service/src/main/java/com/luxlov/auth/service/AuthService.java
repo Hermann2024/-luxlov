@@ -51,12 +51,13 @@ public class AuthService {
         user.setGender(request.getGender());
         user.setInterestedIn(request.getInterestedIn());
         user.setBio(request.getBio());
-        user.setStatus(User.UserStatus.PENDING_VERIFICATION);
+        // Compte actif immédiatement (pas de SMTP en local/Docker)
+        user.setStatus(User.UserStatus.ACTIVE);
         
         // Sauvegarder l'utilisateur
         User savedUser = userRepository.save(user);
         
-        // Envoyer l'email de vérification
+        // Email best-effort (ne bloque pas l'inscription si SMTP absent)
         String verificationCode = generateVerificationCode();
         emailService.sendVerificationEmail(savedUser.getEmail(), verificationCode);
         
@@ -64,7 +65,7 @@ public class AuthService {
         String token = jwtUtil.generateToken(savedUser);
         String refreshToken = jwtUtil.generateRefreshToken(savedUser);
         
-        return new AuthResponse(token, refreshToken, savedUser, "Inscription réussie. Vérifiez votre email.", true);
+        return new AuthResponse(token, refreshToken, savedUser, "Inscription réussie.", true);
     }
     
     public AuthResponse login(LoginRequest request) {

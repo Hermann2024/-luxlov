@@ -3,7 +3,6 @@ package com.luxlov.matching.controller;
 import com.luxlov.matching.dto.*;
 import com.luxlov.matching.service.MatchingService;
 import com.luxlov.common.model.Match;
-import com.luxlov.common.model.User;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -15,41 +14,43 @@ import java.util.List;
 @RequestMapping("/api/matching")
 @CrossOrigin(origins = "*")
 public class MatchingController {
-    
+
     @Autowired
     private MatchingService matchingService;
-    
+
     @GetMapping("/profiles")
-    public ResponseEntity<List<User>> getProfiles(@RequestHeader("Authorization") String token,
-                                                 @RequestParam(defaultValue = "0") int page,
-                                                 @RequestParam(defaultValue = "10") int size) {
-        List<User> profiles = matchingService.getProfiles(token, page, size);
-        return ResponseEntity.ok(profiles);
+    public ResponseEntity<List<ProfileCard>> getProfiles(@RequestHeader(value = "Authorization", required = false) String token,
+                                                         @RequestParam(defaultValue = "0") int page,
+                                                         @RequestParam(defaultValue = "40") int size,
+                                                         @RequestParam(required = false) Double lat,
+                                                         @RequestParam(required = false) Double lng) {
+        return ResponseEntity.ok(matchingService.getProfiles(token, page, size, lat, lng));
     }
-    
+
     @PostMapping("/swipe")
-    public ResponseEntity<SwipeResponse> swipe(@RequestHeader("Authorization") String token,
-                                             @Valid @RequestBody SwipeRequest request) {
-        SwipeResponse response = matchingService.swipe(token, request);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<SwipeResponse> swipe(@RequestHeader(value = "Authorization", required = false) String token,
+                                               @Valid @RequestBody SwipeRequest request) {
+        return ResponseEntity.ok(matchingService.swipe(token, request));
     }
-    
+
     @GetMapping("/matches")
-    public ResponseEntity<List<Match>> getMatches(@RequestHeader("Authorization") String token) {
-        List<Match> matches = matchingService.getMatches(token);
-        return ResponseEntity.ok(matches);
+    public ResponseEntity<List<Match>> getMatches(@RequestHeader(value = "Authorization", required = false) String token) {
+        return ResponseEntity.ok(matchingService.getMatches(token));
     }
-    
+
     @PostMapping("/unmatch")
-    public ResponseEntity<MessageResponse> unmatch(@RequestHeader("Authorization") String token,
-                                                 @Valid @RequestBody UnmatchRequest request) {
-        MessageResponse response = matchingService.unmatch(token, request);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<MessageResponse> unmatch(@RequestHeader(value = "Authorization", required = false) String token,
+                                                   @Valid @RequestBody UnmatchRequest request) {
+        return ResponseEntity.ok(matchingService.unmatch(token, request));
     }
-    
+
     @GetMapping("/stats")
-    public ResponseEntity<MatchingStats> getStats(@RequestHeader("Authorization") String token) {
-        MatchingStats stats = matchingService.getStats(token);
-        return ResponseEntity.ok(stats);
+    public ResponseEntity<MatchingStats> getStats(@RequestHeader(value = "Authorization", required = false) String token) {
+        return ResponseEntity.ok(matchingService.getStats(token));
     }
-} 
+
+    @GetMapping("/is-matched")
+    public ResponseEntity<Boolean> isMatched(@RequestParam Long userId1, @RequestParam Long userId2) {
+        return ResponseEntity.ok(matchingService.isMatched(userId1, userId2));
+    }
+}

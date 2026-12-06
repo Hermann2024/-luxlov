@@ -1,0 +1,41 @@
+<nav class="app-nav">
+  <a routerLink="/swipe" class="nav-brand">
+    <span class="mark">V</span>
+    <span class="brand-copy">
+      <span class="name">Veloura</span>
+      <span class="tag">Extraconjugal · Discret</span>
+    </span>
+  </a>
+
+  <div class="nav-links">
+    <a routerLink="/swipe" class="nav-item" [class.active]="isActive('/swipe')">
+      <mat-icon>favorite</mat-icon>
+      <span>Découvrir</span>
+    </a>
+    <a routerLink="/chat" class="nav-item" [class.active]="isActive('/chat')">
+      <mat-icon>chat_bubble</mat-icon>
+      <span>Messages</span>
+      <span *ngIf="unreadCount > 0" class="badge">{{ unreadCount }}</span>
+    </a>
+    <a routerLink="/subscription" class="nav-item premium" [class.active]="isActive('/subscription')">
+      <mat-icon>auto_awesome</mat-icon>
+      <span>Premium</span>
+    </a>
+    <a routerLink="/profile" class="nav-item" [class.active]="isActive('/profile')">
+      <mat-icon>person</mat-icon>
+      <span>Profil</span>
+    </a>
+  </div>
+
+  <div class="nav-end">
+    <span class="incognito" title="Mode discret">
+      <mat-icon>visibility_off</mat-icon>
+      Incognito
+    </span>
+    <div class="user-chip" *ngIf="userName">
+      <span class="avatar-ring">{{ userName.charAt(0) }}</span>
+      <span class="user-hello">{{ userName }}</span>
+    </div>
+    <button type="button" class="logout-btn" (click)="logout()">Quitter</button>
+  </div>
+</nav>

@@ -5,11 +5,13 @@ import com.luxlov.common.model.User;
 import com.luxlov.subscription.dto.*;
 import com.luxlov.subscription.repository.SubscriptionRepository;
 import com.luxlov.subscription.client.AuthClient;
+import com.stripe.model.checkout.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -22,7 +24,8 @@ public class SubscriptionService {
     private SubscriptionRepository subscriptionRepository;
     @Autowired
     private AuthClient authClient;
-    // TODO: Injecter UserService ou FeignClient pour récupérer l'utilisateur à partir du token
+    @Autowired
+    private StripeBillingService stripeBillingService;
 
     public SubscriptionResponse subscribe(String token, SubscriptionRequest request) {
         User user = getUserFromToken(token);
@@ -85,6 +88,61 @@ public class SubscriptionService {
         User user = getUserFromToken(token);
         if (user == null) return List.of();
         return subscriptionRepository.findByUser(user);
+    }
+
+    /** Active l’abonnement après retour Stripe Checkout (session payée). */
+    public SubscriptionResponse confirmStripeCheckout(String token, String sessionId) {
+        User user = getUserFromToken(token);
+        if (user == null) {
+            return new SubscriptionResponse(false, "Utilisateur non trouvé", null);
+        }
+        if (sessionId == null || sessionId.isBlank()) {
+            return new SubscriptionResponse(false, "session_id manquant", null);
+        }
+
+        Optional<Subscription> existingTx = subscriptionRepository.findByTransactionId(sessionId);
+        if (existingTx.isPresent()) {
+            return new SubscriptionResponse(true, "Abonnement déjà activé", existingTx.get());
+        }
+
+        try {
+            Session session = stripeBillingService.retrievePaidSession(sessionId);
+            String planId = StripeBillingService.planIdFromSession(session);
+            String ref = session.getClientReferenceId();
+            if (ref != null && !ref.isBlank() && user.getId() != null
+                    && !ref.equals(String.valueOf(user.getId()))) {
+                return new SubscriptionResponse(false, "Session Stripe non associée à ce compte", null);
+            }
+
+            Optional<Subscription> lastSubOpt = subscriptionRepository.findTopByUserOrderByEndDateDesc(user);
+            if (lastSubOpt.isPresent() && lastSubOpt.get().getEndDate().isAfter(LocalDateTime.now())
+                    && lastSubOpt.get().getStatus() == Subscription.SubscriptionStatus.ACTIVE) {
+                Subscription last = lastSubOpt.get();
+                last.setEndDate(last.getEndDate().plusMonths(StripeBillingService.monthsForPlan(planId)));
+                last.setTransactionId(sessionId);
+                last.setPaymentMethod("STRIPE");
+                Subscription saved = subscriptionRepository.save(last);
+                return new SubscriptionResponse(true, "Abonnement prolongé via Stripe", saved);
+            }
+
+            Subscription sub = new Subscription();
+            sub.setUser(user);
+            sub.setType(User.SubscriptionType.PREMIUM);
+            sub.setAmount(BigDecimal.valueOf(StripeBillingService.amountCentsForPlan(planId))
+                    .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
+            sub.setCurrency("EUR");
+            sub.setPaymentMethod("STRIPE");
+            sub.setTransactionId(sessionId);
+            sub.setStatus(Subscription.SubscriptionStatus.ACTIVE);
+            sub.setStartDate(LocalDateTime.now());
+            sub.setEndDate(LocalDateTime.now().plusMonths(StripeBillingService.monthsForPlan(planId)));
+            Subscription saved = subscriptionRepository.save(sub);
+            return new SubscriptionResponse(true, "Abonnement Stripe activé", saved);
+        } catch (IllegalStateException e) {
+            return new SubscriptionResponse(false, e.getMessage(), null);
+        } catch (Exception e) {
+            return new SubscriptionResponse(false, "Erreur confirmation Stripe: " + e.getMessage(), null);
+        }
     }
 
     // --- MOCKS ---

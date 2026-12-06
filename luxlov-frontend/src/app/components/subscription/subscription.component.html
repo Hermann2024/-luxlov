@@ -1,6 +1,29 @@
 <div class="subscription-container">
+  <header class="sub-hero">
+    <div class="sub-hero-copy">
+      <p class="eyebrow">Veloura Premium · Extraconjugal</p>
+      <h1>Payez pour l’aventure. Pas pour vous exposer.</h1>
+      <p class="sub-lead">Gratuit pour les femmes. Pour les hommes : Élan, Passion ou Absolu — mode incognito, facture discrète, messages hors radar.</p>
+      <div class="hero-perks">
+      <span>Extraconjugal</span>
+        <span>Photos floutées</span>
+        <span>Facture neutre</span>
+        <span>Sans lendemain</span>
+      </div>
+    </div>
+    <div class="sub-hero-visual" aria-hidden="true">
+      <div class="visual-plate"></div>
+      <p>Adultère choisi · Discrétion · Veloura</p>
+    </div>
+  </header>
+
+  <div *ngIf="isWoman" class="women-free-banner">
+    <h2>Vous êtes invitée</h2>
+    <p>En tant que femme, Veloura est entièrement gratuit — profil, messages et matching inclus.</p>
+  </div>
+
   <!-- Current Subscription Status -->
-  <div class="current-subscription-section">
+  <div class="current-subscription-section" *ngIf="!isWoman">
     <h2>Mon Abonnement</h2>
     
     <div *ngIf="loading" class="loading-status">
@@ -90,10 +113,10 @@
   </div>
 
   <!-- Subscription Plans -->
-  <div class="subscription-plans-section" id="subscription-form">
-    <h2>Choisissez votre plan Premium</h2>
+  <div class="subscription-plans-section" id="subscription-form" *ngIf="!isWoman">
+    <h2>Choisissez votre accès</h2>
     <p class="section-description">
-      Débloquez toutes les fonctionnalités et améliorez votre expérience de dating
+      Débloquez l’accès extraconjugal — profils, messages privés et mode incognito.
     </p>
 
     <div class="plans-grid">
@@ -136,7 +159,7 @@
   </div>
 
   <!-- Payment Form -->
-  <div *ngIf="getSelectedPlan()" class="payment-form-section">
+  <div *ngIf="!isWoman && getSelectedPlan()" class="payment-form-section">
     <h2>Informations de paiement</h2>
     
     <form [formGroup]="subscriptionForm" class="payment-form">
@@ -190,21 +213,32 @@
       </div>
 
       <div class="payment-action">
-        <button mat-raised-button 
+        <button mat-raised-button
                 color="primary"
+                type="button"
+                (click)="payWithStripe()"
+                [disabled]="stripeCheckoutLoading || !subscriptionForm.get('planId')?.value"
+                class="subscribe-btn stripe-btn">
+          <mat-spinner *ngIf="stripeCheckoutLoading" diameter="20"></mat-spinner>
+          <mat-icon *ngIf="!stripeCheckoutLoading">credit_card</mat-icon>
+          {{ stripeCheckoutLoading ? 'Redirection Stripe…' : (stripeEnabled ? 'Payer avec Stripe' : 'Stripe (ajouter les clés .env)') }}
+        </button>
+
+        <button mat-stroked-button
+                type="button"
                 (click)="subscribe()"
                 [disabled]="processingPayment || subscriptionForm.invalid"
-                class="subscribe-btn">
-          <mat-icon *ngIf="!processingPayment">payment</mat-icon>
+                class="subscribe-btn alt-pay">
+          <mat-icon *ngIf="!processingPayment">smartphone</mat-icon>
           <mat-spinner *ngIf="processingPayment" diameter="20"></mat-spinner>
-          {{ processingPayment ? 'Traitement...' : 'Souscrire maintenant' }}
+          {{ processingPayment ? 'Traitement...' : 'Payer en Mobile Money' }}
         </button>
       </div>
     </form>
   </div>
 
   <!-- Subscription History -->
-  <div class="subscription-history-section">
+  <div class="subscription-history-section" *ngIf="!isWoman">
     <h2>Historique des abonnements</h2>
     
     <div *ngIf="historyLoading" class="loading-history">

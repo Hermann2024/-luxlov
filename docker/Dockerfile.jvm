@@ -1,0 +1,28 @@
+ARG SERVICE=auth-service
+
+FROM maven:3.9.6-eclipse-temurin-17 AS build
+ARG SERVICE
+WORKDIR /workspace
+
+COPY pom.xml .
+COPY common-lib ./common-lib
+COPY auth-service ./auth-service
+COPY matching-service ./matching-service
+COPY messaging-service ./messaging-service
+COPY subscription-service ./subscription-service
+
+RUN mvn -pl ${SERVICE} -am clean package -DskipTests -B
+
+FROM eclipse-temurin:17-jre-jammy
+ARG SERVICE
+WORKDIR /app
+
+RUN groupadd -r luxlov && useradd -r -g luxlov luxlov
+COPY --from=build /workspace/${SERVICE}/target/${SERVICE}-*.jar /app/app.jar
+USER luxlov
+
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0" \
+    SERVER_PORT=8080 \
+    PORT=8080
+EXPOSE 8080 8081 8082 8083 8084
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -Dserver.port=${SERVER_PORT:-${PORT:-8080}} -jar /app/app.jar"]

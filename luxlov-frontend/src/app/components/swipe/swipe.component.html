@@ -1,109 +1,176 @@
-<div class="swipe-container">
-  <!-- Loading State -->
-  <div *ngIf="loading" class="loading-container">
-    <mat-spinner diameter="50"></mat-spinner>
-    <p>Chargement des profils...</p>
+<div class="swipe-page">
+  <!-- Décor romantique Veloura -->
+  <div class="romance-decor" aria-hidden="true">
+    <span class="bubble b1"></span>
+    <span class="bubble b2"></span>
+    <span class="bubble b3"></span>
+    <span class="bubble b4"></span>
+    <span class="bubble b5"></span>
+    <span class="bubble b6"></span>
+    <span class="bubble b7"></span>
+    <span class="bubble b8"></span>
+    <span class="bubble b9"></span>
+    <span class="bubble b10"></span>
+    <span class="bubble b11"></span>
+    <span class="bubble b12"></span>
+    <span class="bubble b13"></span>
+    <span class="bubble b14"></span>
+    <span class="bubble b15"></span>
+    <span class="bubble b16"></span>
+    <span class="bubble b17"></span>
+    <span class="bubble b18"></span>
+    <span class="bubble b19"></span>
+    <span class="bubble b20"></span>
+    <span class="bubble b21"></span>
+    <span class="bubble b22"></span>
+
+    <svg class="heart h1" viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.6-8.4C.6 9.6 2.2 6 5.4 6c1.8 0 3.2 1 3.9 2.4C10 7 11.4 6 13.2 6c3.2 0 4.8 3.6 3 6.6C19.2 16.4 12 21 12 21z"/></svg>
+    <svg class="heart h2" viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.6-8.4C.6 9.6 2.2 6 5.4 6c1.8 0 3.2 1 3.9 2.4C10 7 11.4 6 13.2 6c3.2 0 4.8 3.6 3 6.6C19.2 16.4 12 21 12 21z"/></svg>
+    <svg class="heart h3" viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.6-8.4C.6 9.6 2.2 6 5.4 6c1.8 0 3.2 1 3.9 2.4C10 7 11.4 6 13.2 6c3.2 0 4.8 3.6 3 6.6C19.2 16.4 12 21 12 21z"/></svg>
+    <svg class="heart h4" viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.6-8.4C.6 9.6 2.2 6 5.4 6c1.8 0 3.2 1 3.9 2.4C10 7 11.4 6 13.2 6c3.2 0 4.8 3.6 3 6.6C19.2 16.4 12 21 12 21z"/></svg>
+    <svg class="heart h5" viewBox="0 0 24 24"><path d="M12 21s-7.2-4.6-9.6-8.4C.6 9.6 2.2 6 5.4 6c1.8 0 3.2 1 3.9 2.4C10 7 11.4 6 13.2 6c3.2 0 4.8 3.6 3 6.6C19.2 16.4 12 21 12 21z"/></svg>
+
+    <span class="spark s1"></span>
+    <span class="spark s2"></span>
+    <span class="spark s3"></span>
+    <span class="spark s4"></span>
   </div>
 
-  <!-- No More Profiles -->
-  <div *ngIf="!loading && !currentProfile" class="no-profiles">
-    <div class="no-profiles-content">
-      <mat-icon class="no-profiles-icon">sentiment_dissatisfied</mat-icon>
-      <h2>Aucun profil disponible</h2>
-      <p>Il n'y a plus de profils à afficher pour le moment.</p>
-      <p>Revenez plus tard pour découvrir de nouveaux profils !</p>
-      <button mat-raised-button color="primary" (click)="loadProfiles()">
-        Actualiser
-      </button>
+  <header class="swipe-banner">
+    <p class="banner-kicker">Veloura · Extraconjugal</p>
+    <h1>Aventures discrètes, regards floutés</h1>
+    <p class="banner-sub">Engagé·e ? Swipez. Matchez. Personne ne saura.</p>
+    <div class="banner-chips">
+      <span>Extraconjugal</span>
+      <span>Identité protégée</span>
+      <span>Sans lendemain</span>
     </div>
+  </header>
+
+  <div *ngIf="loading" class="state-panel">
+    <mat-spinner diameter="36"></mat-spinner>
+    <p>Recherche de profils discrets…</p>
   </div>
 
-  <!-- Profile Card -->
-  <div *ngIf="currentProfile && !loading" class="profile-card-container">
-    <div class="profile-card"
-         [style.transform]="'translateX(' + transformX + 'px) rotate(' + rotation + 'deg)'"
+  <div *ngIf="!loading && !currentProfile" class="state-panel">
+    <p class="state-eyebrow">Découvrir</p>
+    <h2>Plus de profils pour l’instant</h2>
+    <p class="state-copy">Revenez un peu plus tard — ou actualisez pour relancer le deck.</p>
+    <button type="button" class="ghost-btn" (click)="loadProfiles()">Actualiser</button>
+  </div>
+
+  <div *ngIf="currentProfile && !loading" class="deck">
+    <!-- Next card peek -->
+    <div class="card card-back" *ngIf="nextProfile" aria-hidden="true">
+      <img [src]="nextPhotoPreview(nextProfile)"
+           alt=""
+           class="card-photo"
+           [appProtectMedia]="true"
+           [protectBlurPx]="blurStrength" />
+    </div>
+
+    <div class="card"
+         [class.exit-left]="exiting === 'left'"
+         [class.exit-right]="exiting === 'right'"
+         [class.exit-up]="exiting === 'up'"
+         [class.is-dragging]="isDragging && dragAxis === 'x'"
+         [style.transform]="exiting === 'up'
+           ? 'translateY(-120%) scale(0.96)'
+           : 'translateX(' + transformX + 'px) rotate(' + rotation + 'deg)'"
          (mousedown)="onMouseDown($event)"
          (touchstart)="onTouchStart($event)"
          (touchmove)="onTouchMove($event)"
-         (touchend)="onTouchEnd()">
-      
-      <!-- Profile Image -->
-      <div class="profile-image-container">
-        <img [src]="getProfileImage()" 
-             [alt]="currentProfile.firstName + ' ' + currentProfile.lastName"
-             class="profile-image">
-        
-        <!-- Like/Dislike Overlay -->
-        <div class="swipe-overlay like-overlay" 
-             [class.visible]="transformX > 50">
-          <mat-icon>favorite</mat-icon>
-          <span>LIKE</span>
-        </div>
-        <div class="swipe-overlay dislike-overlay" 
-             [class.visible]="transformX < -50">
-          <mat-icon>close</mat-icon>
-          <span>PASS</span>
-        </div>
-      </div>
+         (touchend)="onTouchEnd()"
+         (click)="onCardTap($event)">
 
-      <!-- Profile Info -->
-      <div class="profile-info">
-        <div class="profile-header">
-          <h2 class="profile-name">
-            {{ currentProfile.firstName }}, {{ getAge(currentProfile.birthDate) }}
-          </h2>
-          <mat-icon class="profile-location">location_on</mat-icon>
-          <span class="profile-location-text">{{ currentProfile.location }}</span>
+      <div class="card-media">
+        <img [src]="currentPhoto"
+             [alt]="currentProfile.firstName"
+             class="card-photo"
+             loading="eager"
+             decoding="async"
+             draggable="false"
+             (error)="onPhotoError()"
+             [appProtectMedia]="photosBlurred"
+             [protectBlurPx]="blurStrength"
+             [protectWatermark]="watermark" />
+        <div class="card-veil"></div>
+        <div class="privacy-shield" *ngIf="photosBlurred">
+          <mat-icon>visibility_off</mat-icon>
+          <p>Identité protégée</p>
+          <span>Pas de galerie · visage non reconnaissable</span>
         </div>
 
-        <div class="profile-details">
-          <div class="detail-item" *ngIf="currentProfile.occupation">
-            <mat-icon>work</mat-icon>
-            <span>{{ currentProfile.occupation }}</span>
-          </div>
-          
-          <div class="detail-item" *ngIf="currentProfile.education">
-            <mat-icon>school</mat-icon>
-            <span>{{ currentProfile.education }}</span>
+        <div class="stamp like" [class.show]="transformX > 50 || exiting === 'right'">LIKE</div>
+        <div class="stamp pass" [class.show]="transformX < -50 || exiting === 'left'">NOPE</div>
+        <div class="stamp super" [class.show]="exiting === 'up'">SUPER LIKE</div>
+
+        <div class="live-row">
+          <span class="online" *ngIf="currentProfile.online">
+            <i></i> En ligne
+          </span>
+          <span class="verified" *ngIf="currentProfile.verified">
+            <mat-icon>verified</mat-icon> Vérifié
+          </span>
+        </div>
+
+        <div class="card-meta" [class.expanded]="showInfo">
+          <div class="name-row">
+            <h2>
+              {{ currentProfile.firstName }}<span class="age" *ngIf="displayAge(currentProfile) as age">, {{ age }}</span>
+            </h2>
+            <button type="button" class="info-btn" (click)="$event.stopPropagation(); toggleInfo()" aria-label="Infos">
+              <mat-icon>{{ showInfo ? 'keyboard_arrow_down' : 'info' }}</mat-icon>
+            </button>
           </div>
 
-          <div class="detail-item" *ngIf="currentProfile.bio">
-            <mat-icon>person</mat-icon>
-            <span>{{ currentProfile.bio }}</span>
-          </div>
+          <p class="place" *ngIf="currentProfile.city || currentProfile.location || currentProfile.distanceKm">
+            <mat-icon>place</mat-icon>
+            <span *ngIf="currentProfile.distanceKm != null">À {{ currentProfile.distanceKm }} km</span>
+            <span *ngIf="currentProfile.distanceKm != null && (currentProfile.city || currentProfile.location)"> · </span>
+            <span>{{ currentProfile.city || currentProfile.location }}</span>
+          </p>
 
-          <div class="detail-item" *ngIf="currentProfile.interests && currentProfile.interests.length > 0">
-            <mat-icon>favorite</mat-icon>
-            <div class="interests-tags">
-              <span class="interest-tag" *ngFor="let interest of currentProfile.interests">
-                {{ interest }}
-              </span>
+          <p class="job" *ngIf="currentProfile.occupation">
+            <mat-icon>work_outline</mat-icon>
+            {{ currentProfile.occupation }}
+          </p>
+
+          <div class="info-panel" *ngIf="showInfo">
+            <p class="bio" *ngIf="currentProfile.bio">{{ currentProfile.bio }}</p>
+            <div class="tags" *ngIf="currentProfile.interests?.length">
+              <span *ngFor="let interest of currentProfile.interests">{{ interest }}</span>
             </div>
           </div>
+
+          <div class="tags compact" *ngIf="!showInfo && currentProfile.interests?.length">
+            <span *ngFor="let interest of currentProfile.interests | slice:0:3">{{ interest }}</span>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Action Buttons -->
-    <div class="action-buttons">
-      <button mat-fab color="warn" class="action-btn dislike-btn" (click)="dislike()">
-        <mat-icon>close</mat-icon>
-      </button>
-      
-      <button mat-fab color="primary" class="action-btn like-btn" (click)="like()">
-        <mat-icon>favorite</mat-icon>
-      </button>
+    <!-- Glam action dock -->
+    <div class="actions-dock">
+      <div class="actions">
+        <button type="button" class="act rewind" (click)="rewind()" [disabled]="!history.length" aria-label="Annuler">
+          <mat-icon>replay</mat-icon>
+        </button>
+        <button type="button" class="act pass-btn" (click)="dislike()" aria-label="Passer">
+          <mat-icon>close</mat-icon>
+        </button>
+        <button type="button" class="act super-btn" (click)="superLike()" aria-label="Super like">
+          <mat-icon>auto_awesome</mat-icon>
+        </button>
+        <button type="button" class="act like-btn" (click)="like()" aria-label="Aimer">
+          <span class="like-ring" aria-hidden="true"></span>
+          <mat-icon>favorite</mat-icon>
+        </button>
+        <button type="button" class="act boost" (click)="boost()" aria-label="Boost">
+          <mat-icon>local_fire_department</mat-icon>
+        </button>
+      </div>
+      <p class="actions-caption">Adultère choisi · Discrétion · Veloura</p>
     </div>
   </div>
-
-  <!-- Progress Indicator -->
-  <div class="progress-indicator" *ngIf="profiles.length > 0">
-    <div class="progress-text">
-      {{ currentIndex + 1 }} / {{ profiles.length }}
-    </div>
-    <mat-progress-bar 
-      [value]="((currentIndex + 1) / profiles.length) * 100"
-      color="primary">
-    </mat-progress-bar>
-  </div>
-</div> 
+</div>

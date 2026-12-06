@@ -1,16 +1,43 @@
-<div class="login-container">
-  <div class="login-card">
-    <div class="logo-section">
-      <h1 class="app-title">LuxLov</h1>
-      <p class="app-subtitle">Votre application de rencontre africaine</p>
+<div class="auth-page">
+  <div class="auth-media" aria-hidden="true">
+    <img
+      src="https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=1600&q=80"
+      alt=""
+    />
+    <div class="auth-veil"></div>
+    <div class="auth-grain"></div>
+    <div class="auth-brand">
+      <p class="auth-logo">Veloura</p>
+      <p class="auth-tagline">L’aventure. Sans que personne ne sache.</p>
+      <ul class="auth-pillars">
+        <li>Pour personnes engagées</li>
+        <li>Photos floutées</li>
+        <li>Chat hors radar</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="auth-panel">
+    <a routerLink="/" class="back-home">← Accueil</a>
+
+    <div class="auth-header">
+      <p class="veloura-kicker">Espace membre</p>
+      <h1>Connexion</h1>
+      <p>Salon privé fermé à clé. Rien ne sort d’ici.</p>
     </div>
 
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
-      <h2 class="form-title">Connexion</h2>
+    <div class="trust-row" aria-hidden="true">
+      <span>Extraconjugal</span>
+      <span>·</span>
+      <span>Identité protégée</span>
+      <span>·</span>
+      <span>Zéro réseau croisé</span>
+    </div>
 
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
       <mat-form-field appearance="outline" class="form-field">
         <mat-label>Email</mat-label>
-        <input matInput formControlName="email" type="email" placeholder="Votre email" required>
+        <input matInput formControlName="email" type="email" placeholder="vous@email.com" required>
         <mat-error *ngIf="loginForm.get('email')?.invalid">
           {{ getErrorMessage('email') }}
         </mat-error>
@@ -18,7 +45,7 @@
 
       <mat-form-field appearance="outline" class="form-field">
         <mat-label>Mot de passe</mat-label>
-        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" placeholder="Votre mot de passe" required>
+        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" required>
         <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" type="button">
           <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
         </button>
@@ -27,28 +54,41 @@
         </mat-error>
       </mat-form-field>
 
-      <button 
-        mat-raised-button 
-        color="primary" 
-        type="submit" 
+      <button
+        mat-raised-button
+        color="primary"
+        type="submit"
         class="submit-btn"
         [disabled]="loginForm.invalid || loading">
         <mat-spinner *ngIf="loading" diameter="20" class="spinner"></mat-spinner>
-        <span *ngIf="!loading">Se connecter</span>
+        <span *ngIf="!loading">Entrer dans Veloura</span>
       </button>
 
-      <div class="form-actions">
-        <button type="button" mat-button (click)="forgotPassword()" class="forgot-password">
-          Mot de passe oublié ?
-        </button>
-      </div>
+      <button type="button" mat-button (click)="forgotPassword()" class="forgot-btn">
+        Mot de passe oublié ?
+      </button>
     </form>
 
-    <div class="register-section">
-      <p class="register-text">Pas encore de compte ?</p>
-      <button mat-stroked-button color="primary" (click)="navigateToRegister()" class="register-btn">
-        Créer un compte
-      </button>
+    <div class="auth-aside">
+      <div class="aside-card">
+        <mat-icon>visibility_off</mat-icon>
+        <div>
+          <strong>Mode incognito</strong>
+          <p>Vos likes restent privés jusqu’au match.</p>
+        </div>
+      </div>
+      <div class="aside-card">
+        <mat-icon>favorite</mat-icon>
+        <div>
+          <strong>Elle est invitée</strong>
+          <p>Accès gratuit à vie pour les femmes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-switch">
+      <p>Pas encore membre ?</p>
+      <button type="button" class="link-btn" (click)="navigateToRegister()">Créer un compte</button>
     </div>
   </div>
-</div> 
+</div>
