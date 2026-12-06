@@ -3,6 +3,8 @@
 
 previewsEnabled: false
 
+# bumped to force env sync
+
 services:
   - type: web
     name: vlr-auth
@@ -13,6 +15,8 @@ services:
     dockerContext: .
     healthCheckPath: /actuator/health
     envVars:
+      - key: VELOURA_DEPLOY_REV
+        value: "https-public-1"
       - key: SPRING_PROFILES_ACTIVE
         value: docker
       - key: SPRING_DATASOURCE_URL
@@ -43,6 +47,8 @@ services:
     dockerContext: .
     healthCheckPath: /actuator/health
     envVars:
+      - key: VELOURA_DEPLOY_REV
+        value: "https-public-1"
       - key: SPRING_PROFILES_ACTIVE
         value: docker
       - key: SPRING_DATASOURCE_URL
@@ -69,6 +75,8 @@ services:
     dockerContext: .
     healthCheckPath: /actuator/health
     envVars:
+      - key: VELOURA_DEPLOY_REV
+        value: "https-public-1"
       - key: SPRING_PROFILES_ACTIVE
         value: docker
       - key: SPRING_DATASOURCE_URL
@@ -101,6 +109,8 @@ services:
     dockerContext: .
     healthCheckPath: /actuator/health
     envVars:
+      - key: VELOURA_DEPLOY_REV
+        value: "https-public-1"
       - key: SPRING_PROFILES_ACTIVE
         value: docker
       - key: SPRING_DATASOURCE_URL
@@ -143,6 +153,8 @@ services:
     dockerContext: ./luxlov-frontend
     healthCheckPath: /health
     envVars:
+      - key: VELOURA_DEPLOY_REV
+        value: "https-public-1"
       - key: AUTH_ORIGIN
         value: https://vlr-auth-j6nk.onrender.com
       - key: MATCHING_ORIGIN
