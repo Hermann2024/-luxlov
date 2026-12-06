@@ -13,6 +13,6 @@ WORKDIR /app
 RUN groupadd -r luxlov && useradd -r -g luxlov luxlov
 COPY --from=build /workspace/subscription-service/target/subscription-service-*.jar /app/app.jar
 USER luxlov
-ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0" SERVER_PORT=8084 PORT=8084
-EXPOSE 8084
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -Dserver.port=${SERVER_PORT:-8084} -jar /app/app.jar"]
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+EXPOSE 10000
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -Dserver.port=${PORT:-10000} -jar /app/app.jar"]

@@ -1,53 +1,32 @@
-# Veloura — Blueprint Render
+# Veloura — Blueprint Render (plan free, sans carte bancaire)
 # Repo: Hermann2024/-luxlov
 
 previewsEnabled: false
 
 services:
-  - type: pserv
-    name: veloura-mariadb
-    runtime: docker
-    plan: starter
-    region: frankfurt
-    dockerfilePath: ./docker/Dockerfile.mariadb
-    dockerContext: .
-    disk:
-      name: veloura-mariadb-data
-      mountPath: /var/lib/mysql
-      sizeGB: 10
-    envVars:
-      - key: MYSQL_ROOT_PASSWORD
-        generateValue: true
-      - key: MYSQL_DATABASE
-        value: luxlov_auth
-      - key: MYSQL_USER
-        value: luxlov_user
-      - key: MYSQL_PASSWORD
-        generateValue: true
-
-  - type: pserv
+  - type: web
     name: veloura-auth
     runtime: docker
-    plan: starter
+    plan: free
     region: frankfurt
     dockerfilePath: ./docker/Dockerfile.auth-service
     dockerContext: .
+    healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
-      - key: SERVER_PORT
-        value: "8081"
-      - key: PORT
-        value: "8081"
       - key: SPRING_DATASOURCE_URL
-        value: jdbc:mariadb://veloura-mariadb:3306/luxlov_auth
+        value: jdbc:h2:file:/tmp/veloura-auth;MODE=MySQL;DB_CLOSE_DELAY=-1;AUTO_SERVER=FALSE
       - key: SPRING_DATASOURCE_USERNAME
-        value: luxlov_user
+        value: sa
       - key: SPRING_DATASOURCE_PASSWORD
-        fromService:
-          name: veloura-mariadb
-          type: pserv
-          envVarKey: MYSQL_PASSWORD
+        value: ""
+      - key: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+        value: org.h2.Driver
+      - key: SPRING_JPA_DATABASE_PLATFORM
+        value: org.hibernate.dialect.H2Dialect
+      - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
+        value: org.hibernate.dialect.H2Dialect
       - key: JWT_SECRET
         generateValue: true
       - key: MANAGEMENT_HEALTH_MAIL_ENABLED
@@ -55,89 +34,89 @@ services:
       - key: SPRING_MAIL_HOST
         value: ""
 
-  - type: pserv
+  - type: web
     name: veloura-matching
     runtime: docker
-    plan: starter
+    plan: free
     region: frankfurt
     dockerfilePath: ./docker/Dockerfile.matching-service
     dockerContext: .
+    healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
-      - key: SERVER_PORT
-        value: "8082"
-      - key: PORT
-        value: "8082"
       - key: SPRING_DATASOURCE_URL
-        value: jdbc:mariadb://veloura-mariadb:3306/luxlov_matching
+        value: jdbc:h2:file:/tmp/veloura-matching;MODE=MySQL;DB_CLOSE_DELAY=-1;AUTO_SERVER=FALSE
       - key: SPRING_DATASOURCE_USERNAME
-        value: luxlov_user
+        value: sa
       - key: SPRING_DATASOURCE_PASSWORD
-        fromService:
-          name: veloura-mariadb
-          type: pserv
-          envVarKey: MYSQL_PASSWORD
+        value: ""
+      - key: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+        value: org.h2.Driver
+      - key: SPRING_JPA_DATABASE_PLATFORM
+        value: org.hibernate.dialect.H2Dialect
+      - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
+        value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://veloura-auth:8081
+        value: http://veloura-auth:10000
 
-  - type: pserv
+  - type: web
     name: veloura-messaging
     runtime: docker
-    plan: starter
+    plan: free
     region: frankfurt
     dockerfilePath: ./docker/Dockerfile.messaging-service
     dockerContext: .
+    healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
-      - key: SERVER_PORT
-        value: "8083"
-      - key: PORT
-        value: "8083"
       - key: SPRING_DATASOURCE_URL
-        value: jdbc:mariadb://veloura-mariadb:3306/luxlov_messaging
+        value: jdbc:h2:file:/tmp/veloura-messaging;MODE=MySQL;DB_CLOSE_DELAY=-1;AUTO_SERVER=FALSE
       - key: SPRING_DATASOURCE_USERNAME
-        value: luxlov_user
+        value: sa
       - key: SPRING_DATASOURCE_PASSWORD
-        fromService:
-          name: veloura-mariadb
-          type: pserv
-          envVarKey: MYSQL_PASSWORD
+        value: ""
+      - key: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+        value: org.h2.Driver
+      - key: SPRING_JPA_DATABASE_PLATFORM
+        value: org.hibernate.dialect.H2Dialect
+      - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
+        value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://veloura-auth:8081
+        value: http://veloura-auth:10000
       - key: MATCHING_SERVICE_URL
-        value: http://veloura-matching:8082
+        value: http://veloura-matching:10000
       - key: OPENAI_API_KEY
         value: ""
       - key: OPENAI_MODEL
         value: gpt-4o-mini
 
-  - type: pserv
+  - type: web
     name: veloura-subscription
     runtime: docker
-    plan: starter
+    plan: free
     region: frankfurt
     dockerfilePath: ./docker/Dockerfile.subscription-service
     dockerContext: .
+    healthCheckPath: /actuator/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: docker
-      - key: SERVER_PORT
-        value: "8084"
-      - key: PORT
-        value: "8084"
       - key: SPRING_DATASOURCE_URL
-        value: jdbc:mariadb://veloura-mariadb:3306/luxlov_subscription
+        value: jdbc:h2:file:/tmp/veloura-subscription;MODE=MySQL;DB_CLOSE_DELAY=-1;AUTO_SERVER=FALSE
       - key: SPRING_DATASOURCE_USERNAME
-        value: luxlov_user
+        value: sa
       - key: SPRING_DATASOURCE_PASSWORD
-        fromService:
-          name: veloura-mariadb
-          type: pserv
-          envVarKey: MYSQL_PASSWORD
+        value: ""
+      - key: SPRING_DATASOURCE_DRIVER_CLASS_NAME
+        value: org.h2.Driver
+      - key: SPRING_JPA_DATABASE_PLATFORM
+        value: org.hibernate.dialect.H2Dialect
+      - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
+        value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://veloura-auth:8081
+        value: http://veloura-auth:10000
       - key: STRIPE_SECRET_KEY
         sync: false
       - key: STRIPE_PUBLISHABLE_KEY
@@ -158,17 +137,17 @@ services:
   - type: web
     name: veloura-web
     runtime: docker
-    plan: starter
+    plan: free
     region: frankfurt
     dockerfilePath: ./luxlov-frontend/Dockerfile
     dockerContext: ./luxlov-frontend
     healthCheckPath: /health
     envVars:
       - key: AUTH_HOST
-        value: veloura-auth:8081
+        value: veloura-auth:10000
       - key: MATCHING_HOST
-        value: veloura-matching:8082
+        value: veloura-matching:10000
       - key: MESSAGING_HOST
-        value: veloura-messaging:8083
+        value: veloura-messaging:10000
       - key: SUBSCRIPTION_HOST
-        value: veloura-subscription:8084
+        value: veloura-subscription:10000

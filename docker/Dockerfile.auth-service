@@ -13,6 +13,6 @@ WORKDIR /app
 RUN groupadd -r luxlov && useradd -r -g luxlov luxlov
 COPY --from=build /workspace/auth-service/target/auth-service-*.jar /app/app.jar
 USER luxlov
-ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0" SERVER_PORT=8081 PORT=8081
-EXPOSE 8081
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -Dserver.port=${SERVER_PORT:-8081} -jar /app/app.jar"]
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+EXPOSE 10000
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -Dserver.port=${PORT:-10000} -jar /app/app.jar"]

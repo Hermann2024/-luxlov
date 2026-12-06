@@ -5,8 +5,6 @@ eureka:
     fetch-registry: false
 
 spring:
-  datasource:
-    driver-class-name: org.mariadb.jdbc.Driver
   jpa:
     hibernate:
       ddl-auto: update
