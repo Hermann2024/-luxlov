@@ -1,11 +1,11 @@
-# Veloura — Blueprint Render (plan free, sans carte bancaire)
+# Veloura — Blueprint Render (plan free)
 # Repo: Hermann2024/-luxlov
 
 previewsEnabled: false
 
 services:
   - type: web
-    name: veloura-auth
+    name: vlr-auth
     runtime: docker
     plan: free
     region: frankfurt
@@ -35,7 +35,7 @@ services:
         value: ""
 
   - type: web
-    name: veloura-matching
+    name: vlr-matching
     runtime: docker
     plan: free
     region: frankfurt
@@ -58,10 +58,10 @@ services:
       - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
         value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://veloura-auth:10000
+        value: http://vlr-auth:10000
 
   - type: web
-    name: veloura-messaging
+    name: vlr-messaging
     runtime: docker
     plan: free
     region: frankfurt
@@ -84,16 +84,16 @@ services:
       - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
         value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://veloura-auth:10000
+        value: http://vlr-auth:10000
       - key: MATCHING_SERVICE_URL
-        value: http://veloura-matching:10000
+        value: http://vlr-matching:10000
       - key: OPENAI_API_KEY
         value: ""
       - key: OPENAI_MODEL
         value: gpt-4o-mini
 
   - type: web
-    name: veloura-subscription
+    name: vlr-subscription
     runtime: docker
     plan: free
     region: frankfurt
@@ -116,7 +116,7 @@ services:
       - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
         value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://veloura-auth:10000
+        value: http://vlr-auth:10000
       - key: STRIPE_SECRET_KEY
         sync: false
       - key: STRIPE_PUBLISHABLE_KEY
@@ -130,12 +130,12 @@ services:
       - key: STRIPE_PRICE_YEARLY
         sync: false
       - key: STRIPE_SUCCESS_URL
-        value: https://veloura-web.onrender.com/subscription?checkout=success
+        value: https://vlr-web.onrender.com/subscription?checkout=success
       - key: STRIPE_CANCEL_URL
-        value: https://veloura-web.onrender.com/subscription?checkout=cancel
+        value: https://vlr-web.onrender.com/subscription?checkout=cancel
 
   - type: web
-    name: veloura-web
+    name: vlr-web
     runtime: docker
     plan: free
     region: frankfurt
@@ -144,10 +144,10 @@ services:
     healthCheckPath: /health
     envVars:
       - key: AUTH_HOST
-        value: veloura-auth:10000
+        value: vlr-auth:10000
       - key: MATCHING_HOST
-        value: veloura-matching:10000
+        value: vlr-matching:10000
       - key: MESSAGING_HOST
-        value: veloura-messaging:10000
+        value: vlr-messaging:10000
       - key: SUBSCRIPTION_HOST
-        value: veloura-subscription:10000
+        value: vlr-subscription:10000
