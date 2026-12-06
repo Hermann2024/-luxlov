@@ -1,12 +1,12 @@
 # Veloura — Blueprint Render (plan free)
 # Repo: Hermann2024/-luxlov
-# Noms avec suffixe projet Render (-j6nk) pour que le DNS privé matche.
+# Render ajoute le suffixe projet "-j6nk" aux noms → hostnames = <name>-j6nk
 
 previewsEnabled: false
 
 services:
   - type: web
-    name: vlr-auth-j6nk
+    name: vlr-auth
     runtime: docker
     plan: free
     region: frankfurt
@@ -36,7 +36,7 @@ services:
         value: ""
 
   - type: web
-    name: vlr-matching-j6nk
+    name: vlr-matching
     runtime: docker
     plan: free
     region: frankfurt
@@ -62,7 +62,7 @@ services:
         value: http://vlr-auth-j6nk:10000
 
   - type: web
-    name: vlr-messaging-j6nk
+    name: vlr-messaging
     runtime: docker
     plan: free
     region: frankfurt
@@ -94,7 +94,7 @@ services:
         value: gpt-4o-mini
 
   - type: web
-    name: vlr-subscription-j6nk
+    name: vlr-subscription
     runtime: docker
     plan: free
     region: frankfurt
@@ -136,7 +136,7 @@ services:
         value: https://vlr-web-j6nk.onrender.com/subscription?checkout=cancel
 
   - type: web
-    name: vlr-web-j6nk
+    name: vlr-web
     runtime: docker
     plan: free
     region: frankfurt
