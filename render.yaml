@@ -1,11 +1,12 @@
 # Veloura — Blueprint Render (plan free)
 # Repo: Hermann2024/-luxlov
+# Noms avec suffixe projet Render (-j6nk) pour que le DNS privé matche.
 
 previewsEnabled: false
 
 services:
   - type: web
-    name: vlr-auth
+    name: vlr-auth-j6nk
     runtime: docker
     plan: free
     region: frankfurt
@@ -35,7 +36,7 @@ services:
         value: ""
 
   - type: web
-    name: vlr-matching
+    name: vlr-matching-j6nk
     runtime: docker
     plan: free
     region: frankfurt
@@ -58,10 +59,10 @@ services:
       - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
         value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://vlr-auth:10000
+        value: http://vlr-auth-j6nk:10000
 
   - type: web
-    name: vlr-messaging
+    name: vlr-messaging-j6nk
     runtime: docker
     plan: free
     region: frankfurt
@@ -84,16 +85,16 @@ services:
       - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
         value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://vlr-auth:10000
+        value: http://vlr-auth-j6nk:10000
       - key: MATCHING_SERVICE_URL
-        value: http://vlr-matching:10000
+        value: http://vlr-matching-j6nk:10000
       - key: OPENAI_API_KEY
         value: ""
       - key: OPENAI_MODEL
         value: gpt-4o-mini
 
   - type: web
-    name: vlr-subscription
+    name: vlr-subscription-j6nk
     runtime: docker
     plan: free
     region: frankfurt
@@ -116,7 +117,7 @@ services:
       - key: SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT
         value: org.hibernate.dialect.H2Dialect
       - key: AUTH_SERVICE_URL
-        value: http://vlr-auth:10000
+        value: http://vlr-auth-j6nk:10000
       - key: STRIPE_SECRET_KEY
         sync: false
       - key: STRIPE_PUBLISHABLE_KEY
@@ -130,12 +131,12 @@ services:
       - key: STRIPE_PRICE_YEARLY
         sync: false
       - key: STRIPE_SUCCESS_URL
-        value: https://vlr-web.onrender.com/subscription?checkout=success
+        value: https://vlr-web-j6nk.onrender.com/subscription?checkout=success
       - key: STRIPE_CANCEL_URL
-        value: https://vlr-web.onrender.com/subscription?checkout=cancel
+        value: https://vlr-web-j6nk.onrender.com/subscription?checkout=cancel
 
   - type: web
-    name: vlr-web
+    name: vlr-web-j6nk
     runtime: docker
     plan: free
     region: frankfurt
@@ -144,10 +145,10 @@ services:
     healthCheckPath: /health
     envVars:
       - key: AUTH_HOST
-        value: vlr-auth:10000
+        value: vlr-auth-j6nk:10000
       - key: MATCHING_HOST
-        value: vlr-matching:10000
+        value: vlr-matching-j6nk:10000
       - key: MESSAGING_HOST
-        value: vlr-messaging:10000
+        value: vlr-messaging-j6nk:10000
       - key: SUBSCRIPTION_HOST
-        value: vlr-subscription:10000
+        value: vlr-subscription-j6nk:10000
